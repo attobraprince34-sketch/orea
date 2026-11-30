@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.models import RelayPoint, User
+from app.services import audit_service
 from tests.conftest import auth, found_payload, lost_payload
 
 API = settings.API_PREFIX
@@ -51,6 +52,46 @@ def test_admin_stats_relays_and_alerts(
         "expiring_codes": 0,
         "expiring_declarations": 0,
     }
+
+
+def test_admin_audit_log_is_paginated_sorted_and_filtered(
+    client: TestClient, db: Session, admin: User, finder: User, owner: User, relay: RelayPoint
+) -> None:
+    found = client.post(f"{API}/found", json=found_payload(relay), headers=auth(finder)).json()
+    for _ in range(2):  # deux numéros erronés
+        client.post(f"{API}/claims", headers=auth(owner), json={
+            "found_document_id": found["declaration"]["id"], "document_number": "ZZ 0000 0000"})
+
+    page = client.get(f"{API}/admin/audit-log", headers=auth(admin),
+                      params={"size": 2, "page": 1}).json()
+    assert page["total"] == 3 and page["size"] == 2 and len(page["items"]) == 2
+    assert page["items"][0]["action"] == "claim.failed"  # plus récente d'abord
+    assert page["items"][0]["actor_name"] == owner.full_name
+    assert page["items"][0]["actor_role"] == "user"
+
+    second = client.get(f"{API}/admin/audit-log", headers=auth(admin),
+                        params={"size": 2, "page": 2}).json()
+    assert [row["action"] for row in second["items"]] == ["found.created"]
+
+    claims = client.get(f"{API}/admin/audit-log", headers=auth(admin),
+                        params={"category": "claims"}).json()
+    assert claims["total"] == 2
+
+    oldest_first = client.get(f"{API}/admin/audit-log", headers=auth(admin),
+                              params={"sort": "date", "order": "asc"}).json()
+    assert oldest_first["items"][0]["action"] == "found.created"
+
+    # Une action automatique (sans auteur) reste en fin de liste, dans les deux sens.
+    audit_service.log(db, "pickup.scanned")
+    db.commit()
+    for order in ("asc", "desc"):
+        rows = client.get(f"{API}/admin/audit-log", headers=auth(admin),
+                          params={"sort": "actor", "order": order}).json()["items"]
+        assert rows[0]["actor_name"] is not None
+        assert rows[-1]["actor_name"] is None
+
+    bad = client.get(f"{API}/admin/audit-log", headers=auth(admin), params={"category": "x"})
+    assert bad.status_code == 422
 
 
 def test_admin_manages_relay_points(client: TestClient, admin: User) -> None:

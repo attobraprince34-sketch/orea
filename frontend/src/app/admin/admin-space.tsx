@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, FileClock, Plus, ScrollText, Search, ShieldAlert, Store, Users } from "lucide-react";
+import { BarChart3, Plus, ScrollText, Search, ShieldAlert, Store, Users } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,7 +19,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api, errorMessage } from "@/lib/api";
 import { COMMUNES } from "@/lib/constants";
 import { formatDateTime } from "@/lib/format";
-import type { AuditEntry, DeclarationAdmin, DeclarationStatus, Page, RelayPoint, Role, User } from "@/lib/types";
+import type { DeclarationAdmin, DeclarationStatus, Page, RelayPoint, Role, User } from "@/lib/types";
+import { AuditTable } from "./audit-table";
 import { CommandCenter } from "./command-center";
 
 export function AdminSpace() {
@@ -52,7 +53,7 @@ function AdminInner() {
         <TabsContent value="relays" className="mt-6"><RelaysTab /></TabsContent>
         <TabsContent value="users" className="mt-6"><UsersTab /></TabsContent>
         <TabsContent value="moderation" className="mt-6"><ModerationTab /></TabsContent>
-        <TabsContent value="audit" className="mt-6"><AuditTab /></TabsContent>
+        <TabsContent value="audit" className="mt-6"><AuditTable /></TabsContent>
       </Tabs>
     </PageTransition>
   );
@@ -302,38 +303,3 @@ function ModerationTab() {
 }
 
 /* --------------------------------------------------------------------------- */
-const ACTION_LABELS: Record<string, string> = {
-  "found.created": "Pièce trouvée déclarée",
-  "lost.created": "Perte déclarée",
-  "lost.cancelled": "Perte clôturée",
-  "found.received": "Réception au relais",
-  "claim.verified": "Numéro vérifié, QR émis",
-  "claim.failed": "Échec de vérification",
-  "pickup.scanned": "QR scanné",
-  "pickup.completed": "Pièce restituée",
-  "declaration.moderated": "Modération",
-  "relay.created": "Point relais créé",
-  "relay.updated": "Point relais modifié",
-  "relay.deactivated": "Point relais désactivé",
-  "user.updated": "Utilisateur modifié",
-};
-
-function AuditTab() {
-  const query = useQuery({ queryKey: ["admin-audit"], queryFn: () => api<AuditEntry[]>("/admin/audit", { query: { limit: 150 } }) });
-  if (query.isPending) return <LoadingState />;
-  if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
-  return (
-    <div className="surface overflow-hidden bg-card">
-      <ul>
-        {query.data.map((entry) => (
-          <li key={entry.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b px-5 py-3 text-sm last:border-0">
-            <FileClock className={`size-4 ${entry.action === "claim.failed" ? "text-destructive" : "text-primary"}`} />
-            <span className="font-semibold">{ACTION_LABELS[entry.action] ?? entry.action}</span>
-            <span className="font-mono text-xs text-muted-foreground">{entry.target?.slice(0, 8)}</span>
-            <span className="ml-auto text-xs text-muted-foreground">{formatDateTime(entry.created_at)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

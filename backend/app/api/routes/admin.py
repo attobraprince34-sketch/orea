@@ -18,7 +18,7 @@ from app.models.enums import (
 )
 from app.schemas.common import Page
 from app.schemas.declarations import DeclarationAdminOut, ModerationIn
-from app.schemas.stats import AdminStats, AuditOut
+from app.schemas.stats import AdminStats, AuditOut, AuditRow
 from app.schemas.users import (
     AdminUserUpdate,
     RelayPointIn,
@@ -223,6 +223,33 @@ def moderate(
         author_email=author.email,
         created_at=declaration.created_at,
     )
+
+
+CATEGORY_PATTERN = "^(" + "|".join(audit_service.CATEGORIES) + ")$"
+
+
+@router.get("/audit-log", response_model=Page[AuditRow],
+            summary="Journal d'audit paginé, triable et filtrable par famille d'actions")
+def audit_log(
+    _: AdminUser,
+    db: DbSession,
+    category: Annotated[str | None, Query(pattern=CATEGORY_PATTERN)] = None,
+    sort: audit_service.AuditSort = "date",
+    order: Annotated[str, Query(pattern="^(asc|desc)$")] = "desc",
+    page: Annotated[int, Query(ge=1)] = 1,
+    size: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> Page[AuditRow]:
+    rows, total = audit_service.search(db, category=category, sort=sort,
+                                       descending=order == "desc", page=page, size=size)
+    items = [
+        AuditRow(
+            **AuditOut.model_validate(entry).model_dump(),
+            actor_name=actor.full_name if actor else None,
+            actor_role=actor.role.value if actor else None,
+        )
+        for entry, actor in rows
+    ]
+    return Page(items=items, total=total, page=page, size=size)
 
 
 @router.get("/audit", response_model=list[AuditOut], summary="Journal d'audit")

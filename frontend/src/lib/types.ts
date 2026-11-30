@@ -259,6 +259,12 @@ export interface AuditEntry {
   created_at: string;
 }
 
+/** Ligne du journal paginé : l'entrée et son auteur (absent pour une action automatique). */
+export interface AuditRow extends AuditEntry {
+  actor_name: string | null;
+  actor_role: Role | null;
+}
+
 export interface ActivityItem {
   kind: "found" | "match" | "returned";
   doc_type: DocType;

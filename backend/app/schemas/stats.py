@@ -80,6 +80,13 @@ class AuditOut(ORMModel):
     created_at: datetime
 
 
+class AuditRow(AuditOut):
+    """Ligne du journal d'audit, avec l'auteur de l'action (s'il en a un)."""
+
+    actor_name: str | None
+    actor_role: str | None
+
+
 class ActivityItem(BaseModel):
     """Événement récent, totalement anonyme : type de pièce et commune seulement."""
 
