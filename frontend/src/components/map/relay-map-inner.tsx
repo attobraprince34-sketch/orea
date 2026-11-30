@@ -8,7 +8,7 @@
 import "@/styles/leaflet.css";
 
 import L from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
 import { ABIDJAN_CENTER } from "@/lib/constants";
@@ -49,8 +49,17 @@ export default function RelayMapInner({
   selectLabel?: string;
 }) {
   const selected = points.find((p) => p.id === selectedId);
+
+  // Next.js garde les pages visitées en mémoire et rejoue les effets quand on y
+  // revient : react-leaflet détruit alors la carte Leaflet mais réutiliserait
+  // l'instance morte (« this.getPane() is undefined »). Une nouvelle clé à chaque
+  // démontage force la création d'une carte neuve au retour.
+  const [mapKey, setMapKey] = useState(0);
+  useEffect(() => () => setMapKey((key) => key + 1), []);
+
   return (
     <MapContainer
+      key={mapKey}
       center={ABIDJAN_CENTER}
       zoom={12}
       scrollWheelZoom={false}
