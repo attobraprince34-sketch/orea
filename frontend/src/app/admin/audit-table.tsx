@@ -9,11 +9,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   Bot,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  ChevronsUpDown,
   Copy,
   Eye,
   Filter,
@@ -35,6 +30,7 @@ import {
 import { api } from "@/lib/api";
 import type { AuditRow, Page } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { nextSort, Pagination, SortHeader } from "./table-kit";
 
 /* ---------------------------------------------------------------------------
  * Référentiels
@@ -129,58 +125,10 @@ function formatDate(value: string) {
   };
 }
 
-/**
- * Pages affichées : 01 02 … 07 [08] 09 … 23 24 (toujours les deux premières et
- * dernières) ; près d'un bord, les quatre premières (ou dernières) : 01 [02] 03 04 … 23 24.
- */
-function pageWindow(current: number, last: number): (number | "…")[] {
-  const pages = new Set([1, 2, last - 1, last, current - 1, current, current + 1]);
-  if (current <= 3) [3, 4].forEach((p) => pages.add(p));
-  if (current >= last - 2) [last - 3, last - 2].forEach((p) => pages.add(p));
-  const sorted = [...pages].filter((p) => p >= 1 && p <= last).sort((a, b) => a - b);
-  const result: (number | "…")[] = [];
-  sorted.forEach((page, index) => {
-    if (index > 0 && page - sorted[index - 1] > 1) result.push("…");
-    result.push(page);
-  });
-  return result;
-}
-
 /* ---------------------------------------------------------------------------
  * Composants
  * ------------------------------------------------------------------------- */
 type SortKey = "actor" | "action" | "date";
-
-function SortHeader({
-  label,
-  column,
-  sort,
-  order,
-  onSort,
-  className,
-}: {
-  label: string;
-  column: SortKey;
-  sort: SortKey;
-  order: "asc" | "desc";
-  onSort: (column: SortKey) => void;
-  className?: string;
-}) {
-  const active = sort === column;
-  const Icon = !active ? ChevronsUpDown : order === "asc" ? ChevronUp : ChevronDown;
-  return (
-    <th scope="col" className={cn("px-4 py-3 font-medium", className)} aria-sort={active ? (order === "asc" ? "ascending" : "descending") : "none"}>
-      <button
-        type="button"
-        onClick={() => onSort(column)}
-        className={cn("inline-flex items-center gap-1 rounded transition-colors hover:text-foreground", active && "text-foreground")}
-      >
-        {label}
-        <Icon className="size-3.5" aria-hidden />
-      </button>
-    </th>
-  );
-}
 
 function Avatar({ row }: { row: AuditRow }) {
   if (!row.actor_name) {
@@ -194,69 +142,6 @@ function Avatar({ row }: { row: AuditRow }) {
     <span className={cn("grid size-9 shrink-0 place-items-center rounded-full font-heading text-xs font-bold", ROLE[row.actor_role ?? ""]?.avatar ?? "bg-muted")}>
       {initials(row.actor_name)}
     </span>
-  );
-}
-
-function Pagination({
-  page,
-  total,
-  size,
-  onPage,
-}: {
-  page: number;
-  total: number;
-  size: number;
-  onPage: (page: number) => void;
-}) {
-  const last = Math.max(1, Math.ceil(total / size));
-  const from = total === 0 ? 0 : (page - 1) * size + 1;
-  const to = Math.min(page * size, total);
-  const nav = "inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-medium transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40";
-  return (
-    <nav aria-label="Pagination du journal" className="flex flex-col items-center gap-3 border-t px-4 py-3 sm:flex-row sm:justify-between">
-      <button type="button" className={cn(nav, "order-2 sm:order-1")} onClick={() => onPage(page - 1)} disabled={page <= 1}>
-        <ChevronLeft className="size-4" aria-hidden /> Précédent
-      </button>
-
-      <div className="order-1 flex flex-col items-center gap-1.5 sm:order-2">
-        <ol className="flex items-center gap-1">
-          {pageWindow(page, last).map((item, index) =>
-            item === "…" ? (
-              <li key={`gap-${index}`} className="px-1.5 text-sm text-muted-foreground" aria-hidden>…</li>
-            ) : (
-              <li key={item}>
-                <button
-                  type="button"
-                  onClick={() => onPage(item)}
-                  aria-current={item === page ? "page" : undefined}
-                  aria-label={`Page ${item}`}
-                  className={cn(
-                    "relative grid h-8 min-w-8 place-items-center rounded-md px-1.5 text-sm tabular transition-colors",
-                    item === page ? "font-semibold text-white" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {item === page && (
-                    <motion.span
-                      layoutId="audit-page"
-                      className="absolute inset-0 rounded-md bg-highlight"
-                      transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                    />
-                  )}
-                  <span className="relative">{String(item).padStart(2, "0")}</span>
-                </button>
-              </li>
-            ),
-          )}
-        </ol>
-        <p className="text-xs text-muted-foreground tabular">
-          {from}–{to} sur {total} actions
-        </p>
-      </div>
-
-      <button type="button" className={cn(nav, "order-3")} onClick={() => onPage(page + 1)} disabled={page >= last}>
-        Suivant <ChevronRight className="size-4" aria-hidden />
-      </button>
-    </nav>
   );
 }
 
@@ -315,11 +200,9 @@ export function AuditTable() {
   });
 
   const onSort = (column: SortKey) => {
-    if (column === sort) setOrder(order === "asc" ? "desc" : "asc");
-    else {
-      setSort(column);
-      setOrder(column === "date" ? "desc" : "asc");
-    }
+    const next = nextSort(column, sort, order, (c) => (c === "date" ? "desc" : "asc"));
+    setSort(next.sort);
+    setOrder(next.order);
     setPage(1);
   };
   const onCategory = (value: Category) => {
@@ -465,7 +348,16 @@ export function AuditTable() {
             </table>
           </div>
         )}
-        <Pagination page={data.page} total={data.total} size={data.size} onPage={setPage} />
+        <Pagination
+          variant="squares"
+          page={data.page}
+          total={data.total}
+          size={data.size}
+          onPage={setPage}
+          noun="actions"
+          label="Pagination du journal"
+          motionId="audit-page"
+        />
       </div>
 
       <DetailDialog row={detail} onClose={() => setDetail(null)} />

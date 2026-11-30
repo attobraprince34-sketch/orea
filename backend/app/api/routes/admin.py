@@ -27,6 +27,7 @@ from app.schemas.users import (
     UserOut,
 )
 from app.services import audit_service, stats_service
+from app.utils.text import normalize_name
 
 router = APIRouter(prefix="/admin", tags=["Administration"])
 
@@ -101,6 +102,9 @@ def list_users(
     db: DbSession,
     q: Annotated[str | None, Query(max_length=120)] = None,
     role: Role | None = None,
+    status_filter: Annotated[Literal["active", "inactive"] | None, Query(alias="status")] = None,
+    sort: Literal["name", "role", "created"] = "created",
+    order: Literal["asc", "desc"] = "desc",
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Page[UserOut]:
@@ -111,9 +115,14 @@ def list_users(
                                 func.lower(User.full_name).like(like)))
     if role:
         query = query.where(User.role == role)
+    if status_filter:
+        query = query.where(User.is_active.is_(status_filter == "active"))
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    column = {"name": func.lower(User.full_name), "role": User.role,
+              "created": User.created_at}[sort]
     users = db.scalars(
-        query.order_by(User.created_at.desc()).offset((page - 1) * size).limit(size)
+        query.order_by(column.desc() if order == "desc" else column.asc(), User.id)
+        .offset((page - 1) * size).limit(size)
     )
     return Page(items=[UserOut.model_validate(u) for u in users], total=total, page=page,
                 size=size)
@@ -155,6 +164,9 @@ def list_declarations(
     db: DbSession,
     kind: Literal["found", "lost"] = "found",
     status_filter: Annotated[DeclarationStatus | None, Query(alias="status")] = None,
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    sort: Literal["date", "holder", "status"] = "date",
+    order: Literal["asc", "desc"] = "desc",
     page: Annotated[int, Query(ge=1)] = 1,
     size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Page[DeclarationAdminOut]:
@@ -163,9 +175,14 @@ def list_declarations(
     query = select(model, User).join(User, User.id == author_fk)
     if status_filter:
         query = query.where(model.status == status_filter)
+    if q:
+        query = query.where(model.holder_name_norm.like(f"%{normalize_name(q)}%"))
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+    column = {"date": model.created_at, "holder": model.holder_name_norm,
+              "status": model.status}[sort]
     rows = db.execute(
-        query.order_by(model.created_at.desc()).offset((page - 1) * size).limit(size)
+        query.order_by(column.desc() if order == "desc" else column.asc(), model.id)
+        .offset((page - 1) * size).limit(size)
     ).all()
 
     items = []

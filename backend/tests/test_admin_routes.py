@@ -160,3 +160,33 @@ def test_moderation_is_audited(
 
     # Une pièce modérée disparaît de la recherche publique.
     assert client.get(f"{API}/search").json() == []
+
+
+def test_users_sort_and_status_filter(client: TestClient, db: Session, admin: User,
+                                      owner: User, finder: User) -> None:
+    finder.is_active = False
+    db.commit()
+    by_name = client.get(f"{API}/admin/users", headers=auth(admin),
+                         params={"sort": "name", "order": "asc"}).json()["items"]
+    names = [u["full_name"].lower() for u in by_name]
+    assert names == sorted(names)
+
+    inactive = client.get(f"{API}/admin/users", headers=auth(admin),
+                          params={"status": "inactive"}).json()
+    assert inactive["total"] == 1 and inactive["items"][0]["email"] == finder.email
+
+
+def test_declarations_search_and_sort(
+    client: TestClient, admin: User, finder: User, relay: RelayPoint
+) -> None:
+    for name, number in (("BAMBA Awa", "CI 1111 2222 33"), ("ZADI Koffi", "CI 4444 5555 66")):
+        client.post(f"{API}/found", headers=auth(finder),
+                    json=found_payload(relay, holder_name=name, document_number=number))
+
+    found = client.get(f"{API}/admin/declarations", headers=auth(admin),
+                       params={"q": "zadí"}).json()
+    assert found["total"] == 1 and found["items"][0]["holder_name"] == "ZADI Koffi"
+
+    by_holder = client.get(f"{API}/admin/declarations", headers=auth(admin),
+                           params={"sort": "holder", "order": "asc"}).json()["items"]
+    assert [d["holder_name"] for d in by_holder] == ["BAMBA Awa", "ZADI Koffi"]
