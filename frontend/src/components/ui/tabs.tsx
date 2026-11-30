@@ -128,8 +128,8 @@ function TabsContent({
     >
       {/* Chaque onglet entre en fondu, avec un léger glissement. */}
       <motion.div
-        initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
       >
         {children}

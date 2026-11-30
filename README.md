@@ -139,19 +139,26 @@ cd ../frontend
 npm install
 ```
 
-Puis, à chaque lancement, deux terminaux :
+**Le plus simple (Windows) :** double-clic sur `lancer-orea.bat`. Il démarre l'API (port 8000, ou 8001 si le 8000 est déjà pris), prépare la version optimisée du site (environ 1 minute) et ouvre http://localhost:3000.
+
+**À la main**, deux terminaux :
 
 ```bash
 # Terminal 1 : l'API (http://127.0.0.1:8000/docs)
 cd backend
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 
-# Terminal 2 : le site (http://localhost:3000)
+# Terminal 2 : le site, version optimisée (http://localhost:3000)
 cd frontend
-npm run dev
+npm run build
+npm run serve
 ```
 
-Pour remettre la démo à zéro : `cd backend` puis `.venv\Scripts\python -m scripts.seed --reset`.
+Si l'API tourne sur un autre port, indique-le au site **avant** `npm run build` (PowerShell : `$env:API_INTERNAL_URL="http://127.0.0.1:8001"`).
+
+> **Pour développer**, `npm run dev` recharge le site à chaque modification, mais il compile chaque page à la volée : il est 2 à 6 fois plus lent. Pour une démo, utilise toujours la version optimisée.
+
+Pour remettre la démo à zéro : double-clic sur `reinitialiser-demo.bat` (ou `cd backend` puis `.venv\Scripts\python -m scripts.seed --reset`).
 
 ---
 

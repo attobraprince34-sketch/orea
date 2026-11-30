@@ -310,23 +310,6 @@
   50% { transform: translateY(-10px); }
 }
 
-/* Surlignage « feutre » qui se trace de gauche à droite. */
-.marker-draw {
-  background-repeat: no-repeat;
-  background-size: 0% 100%;
-  animation: marker-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards;
-}
-@keyframes marker-draw {
-  to { background-size: 100% 100%; }
-}
-
-/* Halo de couleur qui dérive lentement derrière le hero. */
-@keyframes aurora {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(6%, -4%, 0) scale(1.08); }
-  66% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
-}
-.animate-aurora { animation: aurora 18s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
