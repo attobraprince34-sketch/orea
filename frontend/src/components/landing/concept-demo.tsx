@@ -98,15 +98,15 @@ function PhotoStep() {
     <motion.div {...enter} className="absolute inset-0 flex flex-col items-center justify-center">
       <div className="relative">
         {/* Pièce fictive */}
-        <div className="relative h-36 w-60 rotate-[-3deg] overflow-hidden rounded-2xl border border-border bg-mint p-3 text-[#0E1A16]">
+        <div className="relative h-36 w-60 rotate-[-3deg] overflow-hidden rounded-2xl border border-border bg-mint p-3 text-[#111111]">
           <div className="h-3 w-32 rounded-full bg-brand-700/80" />
           <div className="mt-3 flex gap-3">
             <div className="h-20 w-16 rounded-lg bg-brand-200" />
             <div className="flex-1 space-y-2 pt-1">
-              <div className="h-2.5 w-24 rounded-full bg-[#0E1A16]/70" />
-              <div className="h-2.5 w-20 rounded-full bg-[#0E1A16]/35" />
-              <div className="h-2.5 w-28 rounded-full bg-[#0E1A16]/35" />
-              <div className="h-2.5 w-16 rounded-full bg-[#0E1A16]/35" />
+              <div className="h-2.5 w-24 rounded-full bg-[#111111]/70" />
+              <div className="h-2.5 w-20 rounded-full bg-[#111111]/35" />
+              <div className="h-2.5 w-28 rounded-full bg-[#111111]/35" />
+              <div className="h-2.5 w-16 rounded-full bg-[#111111]/35" />
             </div>
           </div>
           <span className="absolute top-12 left-6 rotate-[-18deg] font-heading text-2xl font-extrabold text-red-500/30">
@@ -114,7 +114,7 @@ function PhotoStep() {
           </span>
           {/* Faisceau de scan */}
           <motion.div
-            className="absolute inset-x-0 h-1 bg-highlight shadow-[0_0_16px_4px_rgba(240,138,36,0.6)]"
+            className="absolute inset-x-0 h-1 bg-highlight shadow-[0_0_16px_4px_rgba(23,105,224,0.6)]"
             initial={{ top: "5%" }}
             animate={{ top: ["5%", "92%", "5%"] }}
             transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}

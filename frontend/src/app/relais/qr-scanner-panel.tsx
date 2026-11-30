@@ -63,10 +63,10 @@ export function QrScannerPanel({ onCode, busy }: { onCode: (code: string) => voi
       <h2 className="flex items-center gap-2 text-xl font-bold"><ScanLine className="size-5 text-primary" /> Scanner un QR code</h2>
       <p className="mt-1 text-sm text-muted-foreground">Le propriétaire te présente son billet de retrait.</p>
 
-      <div className="relative mt-4 aspect-square w-full overflow-hidden rounded-2xl border border-border bg-[#0E1A16]">
+      <div className="relative mt-4 aspect-square w-full overflow-hidden rounded-2xl border border-border bg-[#111111]">
         <video ref={videoRef} className={active ? "size-full object-cover" : "hidden"} muted playsInline aria-label="Flux de la caméra" />
         {!active && (
-          <div className="absolute inset-0 grid place-items-center p-6 text-center text-[#EAF3EF]">
+          <div className="absolute inset-0 grid place-items-center p-6 text-center text-[#EEF4FE]">
             <div>
               <Camera className="mx-auto size-10 text-glow-400" />
               <p className="mt-3 text-sm">{cameraError ?? "La caméra s'allume quand tu lances le scan."}</p>

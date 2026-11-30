@@ -42,7 +42,7 @@ export default function HeatMapInner({ data }: { data: CountByLabel[] }) {
       zoomControl={false}
       attributionControl
       className="h-full w-full"
-      style={{ background: "#0b1512" }}
+      style={{ background: "#0B0D12" }}
     >
       {/* Tuiles OpenStreetMap (gratuites, sans clé), assombries par filtre CSS. */}
       <TileLayer

@@ -91,8 +91,8 @@ function SuccessRing({ value }: { value: number }) {
         />
         <defs>
           <linearGradient id="ring" x1="0" x2="1">
-            <stop offset="0%" stopColor="#8CD2B8" />
-            <stop offset="100%" stopColor="#F08A24" />
+            <stop offset="0%" stopColor="#9CC3F7" />
+            <stop offset="100%" stopColor="#1769E0" />
           </linearGradient>
         </defs>
       </svg>
@@ -136,7 +136,7 @@ function LiveFeed() {
             <motion.li
               key={entry.id}
               layout
-              initial={{ opacity: 0, x: -16, backgroundColor: "rgba(240,138,36,0.25)" }}
+              initial={{ opacity: 0, x: -16, backgroundColor: "rgba(23,105,224,0.25)" }}
               animate={{ opacity: 1, x: 0, backgroundColor: "rgba(255,255,255,0)" }}
               transition={{ duration: 0.6 }}
               className="flex items-center gap-3 rounded-2xl px-3 py-2.5"
@@ -187,15 +187,15 @@ export function CommandCenter() {
     { label: "Pièce rendue", value: status.returned ?? 0, icon: PackageCheck },
   ];
   const tiles = [
-    { label: "Pièces signalées", value: s.documents_found, series: s.timeline.map((d) => d.found), color: "#8CD2B8" },
-    { label: "Pertes déclarées", value: s.lost_reports, series: s.timeline.map((d) => d.lost), color: "#B5E8D4" },
-    { label: "Pièces rendues", value: s.documents_returned, series: s.timeline.map((d) => d.returned), color: "#F08A24" },
-    { label: "En attente aux relais", value: s.pending_at_relays, series: s.timeline.map((d) => d.found - d.returned), color: "#FFA151" },
+    { label: "Pièces signalées", value: s.documents_found, series: s.timeline.map((d) => d.found), color: "#9CC3F7" },
+    { label: "Pertes déclarées", value: s.lost_reports, series: s.timeline.map((d) => d.lost), color: "#CFE1FC" },
+    { label: "Pièces rendues", value: s.documents_returned, series: s.timeline.map((d) => d.returned), color: "#1769E0" },
+    { label: "En attente aux relais", value: s.pending_at_relays, series: s.timeline.map((d) => d.found - d.returned), color: "#4C8DFF" },
   ];
 
   return (
     <div className="dark">
-      <div className="overflow-hidden rounded-[2.25rem] bg-[#0B1512] p-4 text-white sm:p-6 lg:p-8">
+      <div className="overflow-hidden rounded-[2.25rem] bg-[#0B0D12] p-4 text-white sm:p-6 lg:p-8">
         {/* En-tête */}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -280,7 +280,7 @@ export function CommandCenter() {
                     <div className="h-3 overflow-hidden rounded-full bg-white/[0.06]">
                       <motion.div
                         className="h-full rounded-full"
-                        style={{ background: index === funnel.length - 1 ? "#F08A24" : "#8CD2B8" }}
+                        style={{ background: index === funnel.length - 1 ? "#1769E0" : "#9CC3F7" }}
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.max(pct, 2)}%` }}
                         transition={{ duration: 1.2, delay: index * 0.15, ease: [0.16, 1, 0.3, 1] }}
@@ -290,7 +290,7 @@ export function CommandCenter() {
                 );
               })}
             </ol>
-            <div className="mt-auto flex items-center gap-4 rounded-2xl bg-highlight p-4 text-[#0E1A16]">
+            <div className="mt-auto flex items-center gap-4 rounded-2xl bg-highlight p-4 text-white">
               <Store className="size-8 shrink-0" />
               <p className="text-sm font-medium">
                 <strong className="font-heading text-xl">{s.pending_at_relays} pièces</strong> attendent leur propriétaire

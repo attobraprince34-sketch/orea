@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Inter, Jost } from "next/font/google";
 import { Suspense } from "react";
 
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -8,13 +8,14 @@ import { HeaderFallback, SiteHeader } from "@/components/layout/site-header";
 import { Providers } from "@/components/providers/providers";
 import "./globals.css";
 
-// Typographies de la charte : Sora (titres, logo) et Inter (textes, interface).
+// Typographies de la charte : Jost (titres, logo ; géométrique, famille Futura)
+// et Inter (textes, interface).
 // preload: false : évite l'avertissement Firefox « ressource préchargée mais non
 // utilisée » ; display: swap + police de secours ajustée = aucun saut de mise en page.
-const sora = Sora({
+const jost = Jost({
   subsets: ["latin"],
-  variable: "--font-sora",
-  weight: ["600", "700", "800"],
+  variable: "--font-jost",
+  weight: ["500", "600", "700"],
   display: "swap",
   preload: false,
 });
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F8F7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B1512" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0D12" },
   ],
 };
 
@@ -46,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       // Prévient Next.js que le défilement doux est voulu (désactivé pendant les navigations).
       data-scroll-behavior="smooth"
-      className={`${sora.variable} ${inter.variable} h-full antialiased`}>
+      className={`${jost.variable} ${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-clip">
         <Providers>
           {/* L'en-tête lit l'URL courante : sur les routes dynamiques, il arrive en

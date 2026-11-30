@@ -47,12 +47,12 @@ export function QrTicket({ claim, className }: { claim: Claim; className?: strin
       <div className="grid gap-6 p-5 sm:grid-cols-[auto_1fr] sm:items-center">
         <div className="mx-auto grid size-52 place-items-center rounded-2xl border border-border bg-white p-2">
           {claim.status === "completed" ? (
-            <div className="text-center text-[#0F5C47]">
+            <div className="text-center text-[#0B4AA8]">
               <CheckCircle2 className="mx-auto size-14" />
               <p className="mt-2 font-heading font-bold">Pièce récupérée</p>
             </div>
           ) : !active ? (
-            <p className="px-4 text-center text-sm font-semibold text-[#4A6058]">QR code expiré. Tu peux refaire une réclamation.</p>
+            <p className="px-4 text-center text-sm font-semibold text-[#4B5563]">QR code expiré. Tu peux refaire une réclamation.</p>
           ) : isPending || !url ? (
             <Skeleton className="size-full" />
           ) : (

@@ -168,7 +168,7 @@ export function HowItWorks() {
             <li className="group">
               <Tilt className="mx-auto w-full" max={10}>
                 <div className={cn("relative grid aspect-[1.15] w-full place-items-center", shape)}>
-                  <Illustration className="w-[72%] text-[#0E1A16] transition-transform duration-700 ease-out group-hover:scale-105" />
+                  <Illustration className="w-[72%] text-[#111111] transition-transform duration-700 ease-out group-hover:scale-105" />
                   <span className="absolute -top-3 -left-1 grid size-12 place-items-center rounded-full bg-ink font-heading text-lg font-bold text-ink-foreground [transform:translateZ(40px)]">
                     {index + 1}
                   </span>
@@ -193,11 +193,11 @@ export function Journeys() {
       <SectionTitle eyebrow="Deux parcours" id="journeys-title" title="Tu as perdu, ou tu as trouvé ?" />
       <div className="mt-14 grid gap-4 lg:grid-cols-12">
         <Reveal className="lg:col-span-7">
-          <Tilt className="h-full" max={4} glare="rgba(240,138,36,0.18)">
-          <article className="relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-[2.25rem] bg-[#0E1A16] p-8 text-white sm:p-11">
+          <Tilt className="h-full" max={4} glare="rgba(23,105,224,0.18)">
+          <article className="relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-[2.25rem] bg-[#111111] p-8 text-white sm:p-11">
             <span className="w-fit rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold">J&apos;ai perdu</span>
             <h3 className="display mt-6 max-w-md text-4xl sm:text-5xl">Déclare une fois. Orea veille pour toi.</h3>
-            <ul className="mt-8 space-y-4 text-[#C9DAD2]">
+            <ul className="mt-8 space-y-4 text-[#C9D3E3]">
               {[
                 [BellRing, "Alerte par e-mail dès qu'une pièce correspond."],
                 [Fingerprint, "Tu prouves que c'est la tienne avec son numéro."],
@@ -225,8 +225,8 @@ export function Journeys() {
         <div className="grid gap-4 lg:col-span-5">
           <Reveal delay={0.08}>
             <Tilt className="h-full" max={5}>
-            <article className="relative h-full overflow-hidden rounded-[2.25rem] bg-highlight p-8 text-[#0E1A16] sm:p-10">
-              <span className="w-fit rounded-full bg-[#0E1A16]/10 px-3.5 py-1.5 text-sm font-semibold">J&apos;ai trouvé</span>
+            <article className="relative h-full overflow-hidden rounded-[2.25rem] bg-highlight p-8 text-white sm:p-10">
+              <span className="w-fit rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold">J&apos;ai trouvé</span>
               <h3 className="display mt-5 text-3xl sm:text-4xl">Une photo, un relais, une bonne action.</h3>
               <Button asChild className="mt-7">
                 <Link href="/declarer/trouve"><Camera /> Déclarer une pièce</Link>
@@ -249,7 +249,7 @@ export function Journeys() {
               </Link>
             </Reveal>
             <Reveal delay={0.16}>
-              <div className="shape-leaf flex h-full flex-col justify-end bg-brand-200 p-6 text-[#0E1A16]">
+              <div className="shape-leaf flex h-full flex-col justify-end bg-brand-200 p-6 text-[#111111]">
                 <p className="display text-5xl">0 F</p>
                 <p className="mt-1 font-semibold">100 % gratuit</p>
               </div>
@@ -329,10 +329,10 @@ export function Security() {
       <ScaleOnScroll className="mx-auto max-w-[1400px] overflow-hidden bg-brand-700 px-5 py-20 text-white sm:px-8 lg:py-28 dark:bg-brand-900">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal>
-            <ShieldIllustration className="h-44 w-auto text-[#0E1A16]" />
+            <ShieldIllustration className="h-44 w-auto text-[#111111]" />
             <p className="eyebrow mt-8 text-glow-300">Sécurité</p>
             <h2 id="security-title" className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">Tes données restent à toi.</h2>
-            <p className="mt-5 max-w-md text-lg text-[#C9E9DC]">
+            <p className="mt-5 max-w-md text-lg text-[#D6E6FD]">
               Une pièce d&apos;identité, c&apos;est sensible. Orea est pensé pour qu&apos;une fuite ne révèle rien d&apos;exploitable.
             </p>
           </Reveal>
@@ -341,11 +341,11 @@ export function Security() {
               <Reveal key={title} delay={index * 0.07} className="h-full">
                 <Tilt className="h-full" max={7} glare="rgba(255,255,255,0.14)">
                 <article className="h-full rounded-[1.75rem] bg-white/[0.08] p-6 ring-1 ring-white/10 backdrop-blur transition-colors duration-300 hover:bg-white/[0.12]">
-                  <span className="grid size-12 place-items-center rounded-full bg-highlight text-[#0E1A16]">
+                  <span className="grid size-12 place-items-center rounded-full bg-white text-highlight">
                     <Icon className="size-5" />
                   </span>
                   <h3 className="mt-5 text-lg font-bold">{title}</h3>
-                  <p className="mt-1.5 text-[15px] text-[#C9E9DC]">{text}</p>
+                  <p className="mt-1.5 text-[15px] text-[#D6E6FD]">{text}</p>
                 </article>
                 </Tilt>
               </Reveal>
@@ -387,10 +387,10 @@ export function Stats() {
 
   const items = data
     ? [
-        { value: data.documents_found, label: "pièces signalées", className: "bg-[#0E1A16] text-white shape-leaf-r" },
-        { value: data.documents_returned, label: "pièces rendues", className: "bg-highlight text-[#0E1A16] rounded-full" },
-        { value: data.success_rate, label: "taux de réussite", suffix: " %", className: "bg-brand-200 text-[#0E1A16] shape-leaf" },
-        { value: data.relay_points, label: "points relais", className: "bg-glow-200 text-[#0E1A16] shape-arch" },
+        { value: data.documents_found, label: "pièces signalées", className: "bg-[#111111] text-white shape-leaf-r" },
+        { value: data.documents_returned, label: "pièces rendues", className: "bg-highlight text-white rounded-full" },
+        { value: data.success_rate, label: "taux de réussite", suffix: " %", className: "bg-brand-200 text-[#111111] shape-leaf" },
+        { value: data.relay_points, label: "points relais", className: "bg-glow-200 text-[#111111] shape-arch" },
       ]
     : [];
 
@@ -459,10 +459,10 @@ export function FinalCta() {
   return (
     <section className="px-3 pb-6 sm:px-4">
       <Reveal className="mx-auto max-w-[1400px]">
-        <div className="relative overflow-hidden rounded-[2.5rem] bg-highlight px-6 py-16 text-[#0E1A16] sm:px-12 lg:py-24">
+        <div className="relative overflow-hidden rounded-[2.5rem] bg-highlight px-6 py-16 text-white sm:px-12 lg:py-24">
           <div className="relative z-10 max-w-2xl">
             <h2 className="display text-4xl sm:text-6xl">Une pièce perdue n&apos;est pas une pièce disparue.</h2>
-            <p className="mt-5 max-w-lg text-lg text-[#0E1A16]/75">
+            <p className="mt-5 max-w-lg text-lg text-white/85">
               Rejoins Orea en 30 secondes. Et si un jour tu trouves une pièce, tu sauras quoi faire.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -471,12 +471,12 @@ export function FinalCta() {
                   <Link href="/inscription">Créer mon compte <ArrowBadge /></Link>
                 </Button>
               </Magnetic>
-              <Button asChild size="xl" variant="ghost" className="hover:bg-[#0E1A16]/10">
+              <Button asChild size="xl" variant="ghost" className="text-white hover:bg-white/15">
                 <Link href="/declarer/trouve"><Camera /> J&apos;ai trouvé une pièce</Link>
               </Button>
             </div>
           </div>
-          <span className="absolute -top-10 right-[22%] hidden size-24 rounded-full border-[3px] border-[#0E1A16] md:block" aria-hidden />
+          <span className="absolute -top-10 right-[22%] hidden size-24 rounded-full border-[3px] border-white/70 md:block" aria-hidden />
           <span className="shape-leaf absolute -right-10 -bottom-10 hidden size-72 bg-glow-300 md:block" aria-hidden />
           <Parallax offset={30} className="absolute right-6 bottom-6 hidden md:block lg:right-16">
             <Mascot mood="party" className="h-52" />

@@ -49,7 +49,7 @@ export function MobileNav() {
             <motion.button
               type="button"
               aria-label="Fermer"
-              className="fixed inset-0 z-40 bg-[#0E1A16]/40 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-40 bg-[#111111]/40 backdrop-blur-[2px] lg:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -65,7 +65,7 @@ export function MobileNav() {
               transition={{ type: "spring", stiffness: 380, damping: 30 }}
             >
               <Link href="/declarer/trouve" className="flex items-center gap-4 rounded-3xl bg-highlight p-5 text-highlight-foreground shadow-xl">
-                <span className="grid size-12 place-items-center rounded-full bg-[#0E1A16]/10"><Camera className="size-6" /></span>
+                <span className="grid size-12 place-items-center rounded-full bg-[#111111]/10"><Camera className="size-6" /></span>
                 <span>
                   <span className="block font-heading text-lg font-bold">J&apos;ai trouvé une pièce</span>
                   <span className="text-sm opacity-80">Une photo suffit</span>
@@ -96,7 +96,7 @@ export function MobileNav() {
                   onClick={() => setChoice((v) => !v)}
                   aria-expanded={choice}
                   aria-label="Déclarer une pièce"
-                  className="-mt-6 grid size-14 place-items-center rounded-full bg-highlight text-highlight-foreground shadow-[0_10px_24px_-8px_rgba(240,138,36,0.8)] ring-4 ring-background transition active:scale-95"
+                  className="-mt-6 grid size-14 place-items-center rounded-full bg-highlight text-highlight-foreground shadow-[0_10px_24px_-8px_rgba(23,105,224,0.8)] ring-4 ring-background transition active:scale-95"
                 >
                   <Plus className={cn("size-7 transition-transform", choice && "rotate-45")} />
                 </button>

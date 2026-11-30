@@ -4,10 +4,10 @@
  */
 
 const INK = "currentColor";
-const EMERALD = "#0F5C47";
-const ORANGE = "#F08A24";
-const MINT = "#EAF3EF";
-const MINT_DARK = "#B5E8D4";
+const EMERALD = "#0B4AA8";
+const ORANGE = "#1769E0";
+const MINT = "#EEF4FE";
+const MINT_DARK = "#CFE1FC";
 
 /** Étape 1 : un téléphone photographie une pièce. */
 export function SnapIllustration({ className }: { className?: string }) {
@@ -50,7 +50,7 @@ export function MatchIllustration({ className }: { className?: string }) {
       {/* Badge de correspondance */}
       <g transform="translate(92 22)">
         <rect width="56" height="30" rx="15" fill={ORANGE} stroke={INK} strokeWidth="4" />
-        <path d="M17 15 l7 7 l14 -14" fill="none" stroke="#0E1A16" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M17 15 l7 7 l14 -14" fill="none" stroke="#111111" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
       </g>
       <ellipse cx="62" cy="152" rx="22" ry="5" fill={INK} opacity="0.12" />
       <ellipse cx="178" cy="152" rx="22" ry="5" fill={INK} opacity="0.12" />
@@ -75,11 +75,11 @@ export function PickupIllustration({ className }: { className?: string }) {
         {[0, 1, 2, 3, 4, 5].flatMap((row) =>
           [0, 1, 2, 3, 4, 5].map((col) =>
             (row * 7 + col * 3) % 4 !== 0 ? (
-              <rect key={`${row}-${col}`} x={42 + col * 9} y={64 + row * 9} width="7" height="7" fill="#0E1A16" />
+              <rect key={`${row}-${col}`} x={42 + col * 9} y={64 + row * 9} width="7" height="7" fill="#111111" />
             ) : null,
           ),
         )}
-        <rect x="40" y="132" width="56" height="7" rx="3.5" fill="#0E1A16" opacity="0.7" />
+        <rect x="40" y="132" width="56" height="7" rx="3.5" fill="#111111" opacity="0.7" />
       </g>
     </svg>
   );

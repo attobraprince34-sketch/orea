@@ -19,9 +19,9 @@ import { cn } from "@/lib/utils";
 
 export type MascotMood = "wave" | "search" | "scan" | "empty" | "oops" | "party";
 
-const INK = "#0E1A16";
-const EMERALD = "#0F5C47";
-const ORANGE = "#F08A24";
+const INK = "#111111";
+const EMERALD = "#0B4AA8";
+const ORANGE = "#1769E0";
 
 interface MascotProps {
   mood?: MascotMood;
@@ -254,7 +254,7 @@ function Magnifier({ reduce }: { reduce: boolean }) {
       transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
     >
       <line x1="176" y1="160" x2="190" y2="182" stroke={INK} strokeWidth="8" strokeLinecap="round" />
-      <circle cx="168" cy="148" r="18" fill="#EAF3EF" fillOpacity={0.6} stroke={INK} strokeWidth="6" />
+      <circle cx="168" cy="148" r="18" fill="#EEF4FE" fillOpacity={0.6} stroke={INK} strokeWidth="6" />
     </motion.g>
   );
 }
@@ -263,7 +263,7 @@ function ScanCard({ reduce }: { reduce: boolean }) {
   return (
     <g>
       <rect x="58" y="166" width="84" height="52" rx="8" fill="#FFFFFF" stroke={INK} strokeWidth="4" />
-      <rect x="66" y="176" width="20" height="24" rx="3" fill="#B5E8D4" />
+      <rect x="66" y="176" width="20" height="24" rx="3" fill="#CFE1FC" />
       <rect x="92" y="178" width="40" height="5" rx="2.5" fill={INK} opacity={0.6} />
       <rect x="92" y="190" width="30" height="5" rx="2.5" fill={INK} opacity={0.4} />
       <rect x="92" y="202" width="36" height="5" rx="2.5" fill={INK} opacity={0.4} />
@@ -284,9 +284,9 @@ function PartyBits({ reduce }: { reduce: boolean }) {
   const bits = [
     { x: 30, y: 40, c: ORANGE, d: 0 },
     { x: 170, y: 34, c: EMERALD, d: 0.2 },
-    { x: 14, y: 96, c: "#8CD2B8", d: 0.4 },
+    { x: 14, y: 96, c: "#9CC3F7", d: 0.4 },
     { x: 188, y: 100, c: ORANGE, d: 0.1 },
-    { x: 100, y: 8, c: "#8CD2B8", d: 0.3 },
+    { x: 100, y: 8, c: "#9CC3F7", d: 0.3 },
   ];
   return (
     <g>

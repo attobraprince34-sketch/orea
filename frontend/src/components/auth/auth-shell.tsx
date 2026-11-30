@@ -29,7 +29,7 @@ export function AuthShell({
 
       <div aria-hidden className="relative hidden min-h-[620px] overflow-hidden rounded-[2.5rem] bg-brand-700 lg:block">
         <span className="absolute -top-10 -left-10 size-44 rounded-full bg-highlight" />
-        <span className="shape-leaf-r absolute top-10 right-10 size-28 bg-[#0E1A16]" />
+        <span className="shape-leaf-r absolute top-10 right-10 size-28 bg-[#111111]" />
         <span className="shape-quarter absolute -right-4 -bottom-4 size-40 bg-glow-300" />
         <span className="absolute bottom-24 left-12 size-5 rounded-full border-[3px] border-white/70" />
         <div className="absolute inset-0 flex flex-col items-center justify-center px-10 text-center">
@@ -37,7 +37,7 @@ export function AuthShell({
             <Mascot mood={mood} followPointer className="h-60" />
           </div>
           <p className="mt-8 font-heading text-3xl font-bold tracking-tight text-white">Content de te voir&nbsp;!</p>
-          <p className="mt-2 text-[#C9E9DC]">Ori garde un œil sur tes pièces.</p>
+          <p className="mt-2 text-[#D6E6FD]">Ori garde un œil sur tes pièces.</p>
         </div>
       </div>
     </div>

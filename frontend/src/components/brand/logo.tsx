@@ -1,7 +1,7 @@
 /**
  * Logo Orea, reproduit fidèlement depuis la charte :
  * épingle émeraude, anneau blanc, point orange (« la pièce retrouvée, enfin à sa
- * place »), et mot-symbole « orea » en Sora.
+ * place »), et mot-symbole « orea » en Jost.
  * Version inversée (fond sombre) : épingle blanche, anneau émeraude, point orange.
  */
 
@@ -28,9 +28,9 @@ export function PinMark({
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <path d={PIN_PATH} fill={inverted ? "#FFFFFF" : "#0F5C47"} />
-      <circle cx="70" cy="70" r="34" fill={inverted ? "#0F5C47" : "#FFFFFF"} />
-      <circle cx="70" cy="70" r="16" fill="#F08A24" />
+      <path d={PIN_PATH} fill={inverted ? "#FFFFFF" : "#0B4AA8"} />
+      <circle cx="70" cy="70" r="34" fill={inverted ? "#0B4AA8" : "#FFFFFF"} />
+      <circle cx="70" cy="70" r="16" fill="#1769E0" />
     </svg>
   );
 }
@@ -51,7 +51,7 @@ export function Logo({ className, inverted }: { className?: string; inverted?: b
         aria-hidden
         className={cn(
           "font-heading leading-none font-extrabold tracking-[-0.04em]",
-          inverted ? "text-white" : "text-[#0E1A16] dark:text-white",
+          inverted ? "text-white" : "text-[#111111] dark:text-white",
         )}
       >
         orea

@@ -3,7 +3,7 @@
    Direction : fond crème lumineux, grands titres noirs très gras, boutons en
    pilule, cartes blanches épurées et collages de formes colorées.
    Couleurs issues de la charte « Le logo Orea » :
-     Émeraude #0F5C47 · Orange retour #F08A24 · Encre #0E1A16 · Menthe #EAF3EF
+     Émeraude #0B4AA8 · Orange retour #1769E0 · Encre #111111 · Menthe #EEF4FE
    Règle d'accessibilité : l'orange porte TOUJOURS un texte Encre (7,1:1).
    ========================================================================== */
 
@@ -16,7 +16,7 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sora), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-heading: var(--font-jost), var(--font-inter), ui-sans-serif, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 
   --color-background: var(--background);
@@ -48,31 +48,32 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --color-brand-50: #ebfbf4;
-  --color-brand-100: #d7f5e9;
-  --color-brand-200: #b5e8d4;
-  --color-brand-300: #8cd2b8;
-  --color-brand-400: #6db299;
-  --color-brand-500: #4e937b;
-  --color-brand-600: #2f755e;
-  --color-brand-700: #0f5c47;
-  --color-brand-800: #014937;
-  --color-brand-900: #003426;
-  --color-brand-950: #002117;
+  --color-brand-50: #eef4fe;
+  --color-brand-100: #dde9fd;
+  --color-brand-200: #cfe1fc;
+  --color-brand-300: #9cc3f7;
+  --color-brand-400: #6fa3f2;
+  --color-brand-500: #3d7be0;
+  --color-brand-600: #1769e0;
+  --color-brand-700: #0b4aa8;
+  --color-brand-800: #0a3d8a;
+  --color-brand-900: #0a2c63;
+  --color-brand-950: #071c40;
 
-  --color-glow-50: #fff7f1;
-  --color-glow-100: #ffecde;
-  --color-glow-200: #ffd9bd;
-  --color-glow-300: #febf8e;
-  --color-glow-400: #ffa151;
-  --color-glow-500: #f08a24;
-  --color-glow-600: #cb7214;
-  --color-glow-700: #a35908;
-  --color-glow-800: #804300;
-  --color-glow-900: #613201;
+  /* « glow » : l'accent. Dans la charte bleue, ce sont les bleus vifs et pâles. */
+  --color-glow-50: #f3f7ff;
+  --color-glow-100: #e8f1fe;
+  --color-glow-200: #d6e6fd;
+  --color-glow-300: #b7d3fb;
+  --color-glow-400: #4c8dff;
+  --color-glow-500: #1769e0;
+  --color-glow-600: #0f57c4;
+  --color-glow-700: #0b4aa8;
+  --color-glow-800: #0a3d8a;
+  --color-glow-900: #0a2c63;
 
-  --color-mint: #eaf3ef;
-  --color-cream: #faf8f4;
+  --color-mint: #f1f5fb;
+  --color-cream: #fafafa;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -88,86 +89,87 @@
 }
 
 :root {
-  --radius: 1rem;
-  --background: #faf8f4;
-  --foreground: #0e1a16;
+  --radius: 0.75rem;
+  --background: #fafafa;
+  --foreground: #111111;
   --card: #ffffff;
-  --card-foreground: #0e1a16;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #0e1a16;
-  --primary: #0f5c47;
+  --popover-foreground: #111111;
+  --primary: #1769e0;
   --primary-foreground: #ffffff;
-  --secondary: #eaf3ef;
-  --secondary-foreground: #0e1a16;
-  --muted: #f2efe9;
-  --muted-foreground: #5a6560;
-  --accent: #ffecde;
-  --accent-foreground: #0e1a16;
+  --secondary: #eef4fe;
+  --secondary-foreground: #111111;
+  --muted: #f3f4f6;
+  --muted-foreground: #5f6368;
+  --accent: #e8f1fe;
+  --accent-foreground: #111111;
   --destructive: #c62f2f;
-  --border: #e9e4da;
-  --input: #ddd7cb;
-  --ring: #f08a24;
-  --highlight: #f08a24;
-  --highlight-foreground: #0e1a16;
-  --ink: #0e1a16;
+  --border: #e8e8ea;
+  --input: #d9dade;
+  --ring: #1769e0;
+  --highlight: #1769e0;
+  --highlight-foreground: #ffffff;
+  --ink: #111111;
   --ink-foreground: #ffffff;
-  --shadow-card: 0 1px 2px rgb(14 26 22 / 0.04), 0 12px 32px -18px rgb(14 26 22 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(14 26 22 / 0.05), 0 22px 44px -20px rgb(14 26 22 / 0.28);
-  /* Séries de graphiques validées (luminosité, chroma, daltonisme, contraste). */
-  --chart-1: #028667;
-  --chart-2: #ce7100;
-  --chart-3: #4e937b;
-  --chart-4: #a35908;
-  --chart-5: #8cd2b8;
+  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04), 0 14px 36px -20px rgb(17 17 17 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(17 17 17 / 0.05), 0 24px 48px -22px rgb(17 17 17 / 0.3);
+  /* Séries de graphiques : bleu vif, encre, bleu clair, gris, bleu très pâle
+     (luminosités bien distinctes, lisibles aussi par les daltoniens). */
+  --chart-1: #1769e0;
+  --chart-2: #111111;
+  --chart-3: #6fa3f2;
+  --chart-4: #6b7280;
+  --chart-5: #b7d3fb;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0e1a16;
-  --sidebar-primary: #0f5c47;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #1769e0;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f2efe9;
-  --sidebar-accent-foreground: #0e1a16;
-  --sidebar-border: #e9e4da;
-  --sidebar-ring: #f08a24;
+  --sidebar-accent: #f3f4f6;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e8e8ea;
+  --sidebar-ring: #1769e0;
 }
 
-/* Mode sombre : la version inversée de la charte (fond vert profond, point orange). */
+/* Mode sombre : bleu nuit, accent bleu vif. */
 .dark {
-  --background: #0a1310;
-  --foreground: #eef5f1;
-  --card: #12211c;
-  --card-foreground: #eef5f1;
-  --popover: #12211c;
-  --popover-foreground: #eef5f1;
-  --primary: #8cd2b8;
-  --primary-foreground: #0e1a16;
-  --secondary: #0d3a2f;
-  --secondary-foreground: #eef5f1;
-  --muted: #182c26;
-  --muted-foreground: #a6bdb3;
-  --accent: #3a2a17;
-  --accent-foreground: #ffecde;
+  --background: #0b0d12;
+  --foreground: #f3f4f6;
+  --card: #141821;
+  --card-foreground: #f3f4f6;
+  --popover: #141821;
+  --popover-foreground: #f3f4f6;
+  --primary: #4c8dff;
+  --primary-foreground: #0b0d12;
+  --secondary: #16233d;
+  --secondary-foreground: #f3f4f6;
+  --muted: #1a1f2a;
+  --muted-foreground: #a3adbd;
+  --accent: #16233d;
+  --accent-foreground: #dde9fd;
   --destructive: #ff7b7b;
-  --border: #213730;
-  --input: #2b453d;
-  --ring: #f08a24;
-  --highlight: #f08a24;
-  --highlight-foreground: #0e1a16;
-  --ink: #eef5f1;
-  --ink-foreground: #0e1a16;
+  --border: #252b38;
+  --input: #2f3747;
+  --ring: #4c8dff;
+  --highlight: #4c8dff;
+  --highlight-foreground: #0b0d12;
+  --ink: #f3f4f6;
+  --ink-foreground: #0b0d12;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -18px rgb(0 0 0 / 0.6);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 22px 44px -20px rgb(0 0 0 / 0.7);
-  --chart-1: #229c7a;
-  --chart-2: #d57712;
-  --chart-3: #4e937b;
-  --chart-4: #ffa151;
-  --chart-5: #d7f5e9;
-  --sidebar: #12211c;
-  --sidebar-foreground: #eef5f1;
-  --sidebar-primary: #8cd2b8;
-  --sidebar-primary-foreground: #0e1a16;
-  --sidebar-accent: #182c26;
-  --sidebar-accent-foreground: #eef5f1;
-  --sidebar-border: #213730;
-  --sidebar-ring: #f08a24;
+  --chart-1: #4c8dff;
+  --chart-2: #f3f4f6;
+  --chart-3: #9cc3f7;
+  --chart-4: #a3adbd;
+  --chart-5: #1e3a70;
+  --sidebar: #141821;
+  --sidebar-foreground: #f3f4f6;
+  --sidebar-primary: #4c8dff;
+  --sidebar-primary-foreground: #0b0d12;
+  --sidebar-accent: #1a1f2a;
+  --sidebar-accent-foreground: #f3f4f6;
+  --sidebar-border: #252b38;
+  --sidebar-ring: #4c8dff;
 }
 
 @layer base {
@@ -185,7 +187,7 @@
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
@@ -197,7 +199,7 @@
   }
   ::selection {
     background: var(--color-glow-300);
-    color: #0e1a16;
+    color: #111111;
   }
 }
 
@@ -239,12 +241,12 @@
     color: var(--primary);
   }
 
-  /* Grand titre d'affichage, comme la référence : noir, très gras, serré. */
+  /* Grand titre d'affichage : géométrique (Jost, famille Futura), posé et lisible. */
   .display {
     font-family: var(--font-heading);
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 0.98;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.04;
   }
 
   .highlight-marker {
@@ -252,7 +254,7 @@
     padding: 0 0.08em;
   }
   .dark .highlight-marker {
-    background: linear-gradient(transparent 60%, #a35908 60%, #a35908 90%, transparent 90%);
+    background: linear-gradient(transparent 60%, #0F57C4 60%, #0F57C4 90%, transparent 90%);
   }
 
   /* Formes du collage (inspirées des formes organiques de la référence). */
@@ -317,7 +319,7 @@
 
 /* Leaflet aux couleurs d'Orea. */
 .leaflet-container { font-family: var(--font-inter), sans-serif; border-radius: inherit; z-index: 0; }
-.leaflet-popup-content-wrapper { border-radius: 1.25rem; box-shadow: 0 18px 40px -16px rgb(14 26 22 / 0.35); }
+.leaflet-popup-content-wrapper { border-radius: 1.25rem; box-shadow: 0 18px 40px -16px rgb(17 17 17 / 0.35); }
 .orea-marker { background: transparent; border: 0; }
 
 /* Carte thermique du centre de contrôle : points qui pulsent. */
@@ -328,15 +330,15 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: rgb(240 138 36 / 0.45);
+  background: rgb(76 141 255 / 0.45);
   animation: heat-pulse 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
 }
 .heat-dot::after { animation-delay: 1.2s; }
 .heat-dot > span {
   position: relative;
   border-radius: 999px;
-  background: #f08a24;
-  box-shadow: 0 0 24px 6px rgb(240 138 36 / 0.55);
+  background: #1769E0;
+  box-shadow: 0 0 24px 6px rgb(76 141 255 / 0.6);
 }
 @keyframes heat-pulse {
   0% { transform: scale(0.5); opacity: 0.9; }

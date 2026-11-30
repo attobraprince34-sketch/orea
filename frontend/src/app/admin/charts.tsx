@@ -119,8 +119,11 @@ export function ActivityChart({ timeline }: { timeline: AdminStats["timeline"] }
                     content={(props) => {
                       const { x, y, index } = props as { x: number; y: number; index: number };
                       if (index !== timeline.length - 1) return null;
+                      // Courbes qui finissent au même niveau : on écarte les deux étiquettes.
+                      const close = last !== undefined && Math.abs(last.found - last.returned) <= 1;
+                      const dy = close ? (s.key === "found" ? -6 : 14) : 4;
                       return (
-                        <text x={x + 8} y={y + 4} fontSize={12} fontWeight={600} fill="var(--foreground)">
+                        <text x={x + 8} y={y + dy} fontSize={12} fontWeight={600} fill="var(--foreground)">
                           {s.key === "found" ? "Signalées" : "Restituées"}
                         </text>
                       );

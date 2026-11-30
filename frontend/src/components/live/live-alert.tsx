@@ -65,7 +65,7 @@ export function LiveAlert() {
     <AnimatePresence>
       {alert && (
         <motion.div
-          className="fixed inset-0 z-[100] grid place-items-center bg-[#0E1A16]/70 p-5 backdrop-blur-md"
+          className="fixed inset-0 z-[100] grid place-items-center bg-[#111111]/70 p-5 backdrop-blur-md"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -75,7 +75,7 @@ export function LiveAlert() {
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="live-alert-title"
-            className="relative w-full max-w-md overflow-hidden rounded-[2.25rem] bg-highlight p-8 text-center text-[#0E1A16] shadow-2xl"
+            className="relative w-full max-w-md overflow-hidden rounded-[2.25rem] bg-highlight p-8 text-center text-white shadow-2xl"
             initial={{ scale: 0.7, y: 40, rotate: -4 }}
             animate={{ scale: 1, y: 0, rotate: 0 }}
             exit={{ scale: 0.9, opacity: 0 }}
@@ -97,7 +97,7 @@ export function LiveAlert() {
               type="button"
               onClick={() => setAlert(null)}
               aria-label="Fermer"
-              className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-[#0E1A16]/10 transition hover:bg-[#0E1A16]/20"
+              className="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-white/15 transition hover:bg-white/25"
             >
               <X className="size-5" />
             </button>
@@ -106,7 +106,7 @@ export function LiveAlert() {
             <h2 id="live-alert-title" className="display relative mt-4 text-3xl">
               {alert.title}
             </h2>
-            <p className="relative mt-3 text-[#0E1A16]/80">{alert.body}</p>
+            <p className="relative mt-3 text-white/85">{alert.body}</p>
             {alert.link && (
               <Button asChild size="lg" className="relative mt-7 w-full" onClick={() => setAlert(null)}>
                 <Link href={alert.link}>

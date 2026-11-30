@@ -17,12 +17,12 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import type { DocType } from "@/lib/types";
 
-const INK = "#0E1A16";
-const EMERALD = "#0F5C47";
-const ORANGE = "#F08A24";
-const MINT = "#EAF3EF";
+const INK = "#111111";
+const EMERALD = "#0B4AA8";
+const ORANGE = "#1769E0";
+const MINT = "#EEF4FE";
 const FONT = { fontFamily: "var(--font-inter), Arial, sans-serif" };
-const HEAD = { fontFamily: "var(--font-sora), var(--font-inter), Arial, sans-serif" };
+const HEAD = { fontFamily: "var(--font-jost), var(--font-inter), Arial, sans-serif" };
 
 /* ---------------------------------------------------------------------------
  * Éléments communs
@@ -47,8 +47,8 @@ function Portrait({ x, y, w, h, bg, tone }: { x: number; y: number; w: number; h
 function Chip({ x, y }: { x: number; y: number }) {
   return (
     <g>
-      <rect x={x} y={y} width={34} height={26} rx={6} fill="#F6C27E" stroke="#C98A3A" strokeWidth={1} />
-      <path d={`M${x + 11} ${y} v26 M${x + 23} ${y} v26 M${x} ${y + 9} h11 M${x + 23} ${y + 9} h11 M${x} ${y + 17} h11 M${x + 23} ${y + 17} h11`} stroke="#C98A3A" strokeWidth={1} />
+      <rect x={x} y={y} width={34} height={26} rx={6} fill="#9CC3F7" stroke="#5B8FD9" strokeWidth={1} />
+      <path d={`M${x + 11} ${y} v26 M${x + 23} ${y} v26 M${x} ${y + 9} h11 M${x + 23} ${y + 9} h11 M${x} ${y + 17} h11 M${x + 23} ${y + 17} h11`} stroke="#5B8FD9" strokeWidth={1} />
     </g>
   );
 }
@@ -106,7 +106,7 @@ function Cni() {
       <rect y={28} width={340} height={18} fill={EMERALD} />
       <PinEmblem x={14} y={9} s={22} body="#FFFFFF" ring={EMERALD} />
       <text x={42} y={30} fontSize={14} fontWeight={800} fill="#FFFFFF" style={HEAD} letterSpacing={0.5}>CARTE D&apos;IDENTITÉ</text>
-      <Portrait x={18} y={60} w={78} h={98} bg="#B5E8D4" tone="#4E937B" />
+      <Portrait x={18} y={60} w={78} h={98} bg="#CFE1FC" tone="#3D7BE0" />
       <Chip x={290} y={60} />
       <Field x={112} y={72} label="NOM" value="KOUASSI" />
       <Field x={112} y={104} label="PRÉNOMS" value="AYA MARIE" />
@@ -124,20 +124,20 @@ function Passeport() {
   return (
     <svg viewBox="0 0 230 320" aria-hidden className="block h-full w-auto">
       <rect width={230} height={320} rx={18} fill={EMERALD} />
-      <rect x={10} y={10} width={210} height={300} rx={12} fill="none" stroke="#8CD2B8" strokeOpacity={0.35} strokeWidth={1.5} />
+      <rect x={10} y={10} width={210} height={300} rx={12} fill="none" stroke="#9CC3F7" strokeOpacity={0.35} strokeWidth={1.5} />
       <g opacity={0.08} fill="none" stroke="#FFFFFF">
         {Array.from({ length: 7 }).map((_, i) => (
           <circle key={i} cx={115} cy={150} r={30 + i * 18} />
         ))}
       </g>
       <text x={115} y={62} textAnchor="middle" fontSize={22} fontWeight={800} fill="#FFFFFF" style={HEAD} letterSpacing={3}>PASSEPORT</text>
-      <text x={115} y={80} textAnchor="middle" fontSize={8} fontWeight={600} fill="#8CD2B8" style={FONT} letterSpacing={2}>PASSPORT</text>
+      <text x={115} y={80} textAnchor="middle" fontSize={8} fontWeight={600} fill="#9CC3F7" style={FONT} letterSpacing={2}>PASSPORT</text>
       <circle cx={115} cy={155} r={44} fill="none" stroke={ORANGE} strokeWidth={2.5} />
       <PinEmblem x={93} y={123} s={44} body={ORANGE} ring={EMERALD} />
       <g transform="translate(97 248)">
-        <rect width={36} height={24} rx={4} fill="none" stroke="#F6C27E" strokeWidth={2} />
-        <circle cx={18} cy={12} r={5} fill="none" stroke="#F6C27E" strokeWidth={2} />
-        <path d="M0 12h13M23 12h13" stroke="#F6C27E" strokeWidth={2} />
+        <rect width={36} height={24} rx={4} fill="none" stroke="#9CC3F7" strokeWidth={2} />
+        <circle cx={18} cy={12} r={5} fill="none" stroke="#9CC3F7" strokeWidth={2} />
+        <path d="M0 12h13M23 12h13" stroke="#9CC3F7" strokeWidth={2} />
       </g>
       <text x={115} y={300} textAnchor="middle" fontSize={7} fontWeight={700} letterSpacing={1.5} fill="#FFFFFF" opacity={0.45} style={FONT}>SPÉCIMEN · ILLUSTRATION</text>
     </svg>
@@ -147,12 +147,12 @@ function Passeport() {
 function Permis() {
   return (
     <svg viewBox="0 0 340 214" aria-hidden className="block h-full w-auto">
-      <rect width={340} height={214} rx={18} fill="#B5E8D4" />
+      <rect width={340} height={214} rx={18} fill="#CFE1FC" />
       <Waves color={INK} opacity={0.08} />
       <text x={18} y={34} fontSize={15} fontWeight={800} fill={INK} style={HEAD}>PERMIS DE CONDUIRE</text>
       <circle cx={306} cy={30} r={16} fill={ORANGE} />
       <text x={306} y={36} textAnchor="middle" fontSize={16} fontWeight={800} fill={INK} style={HEAD}>B</text>
-      <Portrait x={18} y={50} w={74} h={94} bg="#FFFFFF" tone="#6DB299" />
+      <Portrait x={18} y={50} w={74} h={94} bg="#FFFFFF" tone="#6FA3F2" />
       <Field x={108} y={62} label="1. NOM" value="KONAN" />
       <Field x={108} y={94} label="2. PRÉNOMS" value="YAO FABRICE" />
       <Field x={108} y={126} label="3. DATE DE NAISSANCE" value="03.09.1990" size={11} />
@@ -172,11 +172,11 @@ function CarteEtudiant() {
   return (
     <svg viewBox="0 0 340 214" aria-hidden className="block h-full w-auto">
       <rect width={340} height={214} rx={18} fill={ORANGE} />
-      <circle cx={318} cy={-10} r={90} fill="#FFA151" />
-      <circle cx={-20} cy={230} r={70} fill="#CB7214" opacity={0.5} />
+      <circle cx={318} cy={-10} r={90} fill="#4C8DFF" />
+      <circle cx={-20} cy={230} r={70} fill="#0F57C4" opacity={0.5} />
       <text x={18} y={34} fontSize={15} fontWeight={800} fill={INK} style={HEAD}>CARTE D&apos;ÉTUDIANT</text>
       <text x={18} y={50} fontSize={8} fontWeight={600} fill={INK} opacity={0.65} style={FONT} letterSpacing={1}>ANNÉE ACADÉMIQUE 2026 – 2027</text>
-      <Portrait x={18} y={62} w={72} h={90} bg="#FFECDE" tone="#CB7214" />
+      <Portrait x={18} y={62} w={72} h={90} bg="#E8F1FE" tone="#0F57C4" />
       <Field x={106} y={76} label="NOM" value="TRAORÉ" />
       <Field x={106} y={108} label="PRÉNOMS" value="AWA" />
       <Field x={106} y={140} label="FILIÈRE" value="INFORMATIQUE" size={11} />
@@ -194,7 +194,7 @@ function CarteEtudiant() {
 function CarteGrise() {
   return (
     <svg viewBox="0 0 340 214" aria-hidden className="block h-full w-auto">
-      <rect width={340} height={214} rx={18} fill="#FFD9BD" />
+      <rect width={340} height={214} rx={18} fill="#D6E6FD" />
       <Waves color={EMERALD} opacity={0.1} />
       <rect x={0} y={0} width={14} height={214} rx={0} fill={EMERALD} />
       <rect x={0} y={0} width={24} height={214} rx={18} fill={EMERALD} />
@@ -224,10 +224,10 @@ function Attestation() {
     <svg viewBox="0 0 340 214" aria-hidden className="block h-full w-auto">
       <rect width={340} height={214} rx={18} fill="#FFFFFF" />
       <rect x={8} y={8} width={324} height={198} rx={12} fill="none" stroke={EMERALD} strokeWidth={2} strokeDasharray="1 0" />
-      <rect x={14} y={14} width={312} height={186} rx={9} fill="none" stroke="#8CD2B8" strokeWidth={1} />
+      <rect x={14} y={14} width={312} height={186} rx={9} fill="none" stroke="#9CC3F7" strokeWidth={1} />
       <text x={170} y={42} textAnchor="middle" fontSize={15} fontWeight={800} fill={EMERALD} style={HEAD} letterSpacing={0.5}>ATTESTATION D&apos;IDENTITÉ</text>
       <path d="M110 52 H230" stroke={ORANGE} strokeWidth={2} strokeLinecap="round" />
-      <Portrait x={28} y={66} w={66} h={82} bg={MINT} tone="#4E937B" />
+      <Portrait x={28} y={66} w={66} h={82} bg={MINT} tone="#3D7BE0" />
       <Field x={110} y={78} label="NOM ET PRÉNOMS" value="DIALLO MARIAM" size={12} />
       {[112, 126, 140].map((y, i) => (
         <rect key={y} x={110} y={y} width={i === 2 ? 110 : 150} height={5} rx={2.5} fill={INK} opacity={0.15} />
@@ -255,7 +255,7 @@ export const DOC_CARDS: Record<DocType, () => ReactNode> = {
 export function DocCard({ type, className }: { type: DocType; className?: string }) {
   const Card = DOC_CARDS[type];
   return (
-    <div className={cn("overflow-hidden rounded-[6%/9%] shadow-[0_18px_40px_-18px_rgba(14,26,22,0.55)]", type === "passeport" && "rounded-[8%/6%]", className)}>
+    <div className={cn("overflow-hidden rounded-[6%/9%] shadow-[0_18px_40px_-18px_rgba(17,17,17,0.55)]", type === "passeport" && "rounded-[8%/6%]", className)}>
       <Card />
     </div>
   );

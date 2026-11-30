@@ -22,10 +22,10 @@ import type { LostReport } from "@/lib/types";
 
 const W = 1080;
 const H = 1350;
-const INK = "#0E1A16";
-const ORANGE = "#F08A24";
-const EMERALD = "#0F5C47";
-const MINT = "#B5E8D4";
+const INK = "#111111";
+const ORANGE = "#1769E0";
+const EMERALD = "#0B4AA8";
+const MINT = "#CFE1FC";
 
 function initialsOf(name: string) {
   return name
@@ -68,7 +68,7 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 
 async function drawPoster(canvas: HTMLCanvasElement, lost: LostReport) {
   await document.fonts.ready;
-  const heading = cssFont("--font-sora", "Arial");
+  const heading = cssFont("--font-jost", "Arial");
   const body = cssFont("--font-inter", "Arial");
   const ctx = canvas.getContext("2d")!;
   canvas.width = W;

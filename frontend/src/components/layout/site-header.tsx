@@ -68,7 +68,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={cn(SHELL, hidden && "-translate-y-full", scrolled && "shadow-[0_8px_30px_-18px_rgba(14,26,22,0.35)]")}
+      className={cn(SHELL, hidden && "-translate-y-full", scrolled && "shadow-[0_8px_30px_-18px_rgba(17,17,17,0.35)]")}
     >
       <a
         href="#contenu"
@@ -77,22 +77,26 @@ export function SiteHeader() {
         Aller au contenu
       </a>
       <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr]">
-        <Link href="/" className="w-fit text-[22px]" aria-label="Orea, accueil">
-          <Logo />
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/" className="w-fit text-[22px]" aria-label="Orea, accueil">
+            <Logo />
+          </Link>
+          <span className="hidden text-sm text-muted-foreground md:inline">/ Abidjan</span>
+        </div>
 
-        {/* Navigation centrée, comme la référence */}
+        {/* Navigation centrée, liens séparés par un point */}
         <nav
           aria-label="Navigation principale"
           className="hidden items-center gap-1 lg:flex"
           onPointerLeave={() => setHovered(null)}
         >
-          {NAV.map((item) => {
+          {NAV.map((item, index) => {
             const active = pathname === item.href;
             const pill = hovered ? hovered === item.href : active;
             return (
+              <span key={item.href} className="flex items-center">
+              {index > 0 && <span aria-hidden className="mx-0.5 size-1 rounded-full bg-foreground/40" />}
               <Link
-                key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 onPointerEnter={() => setHovered(item.href)}
@@ -111,6 +115,7 @@ export function SiteHeader() {
                 )}
                 {item.label}
               </Link>
+              </span>
             );
           })}
         </nav>
@@ -163,10 +168,14 @@ export function SiteHeader() {
             </DropdownMenu>
           ) : (
             <div className="hidden items-center gap-1 sm:flex">
-              <Button variant="ghost" asChild>
-                <Link href="/connexion">Se connecter</Link>
-              </Button>
-              <Button asChild>
+              <Link href="/connexion" className="px-3 py-2 text-[15px] font-medium whitespace-nowrap transition-colors hover:text-highlight">
+                Se connecter
+              </Link>
+              <span aria-hidden className="h-4 w-px bg-foreground/30" />
+              <Link href="/#faq" className="mr-2 px-3 py-2 text-[15px] font-medium transition-colors hover:text-highlight">
+                Aide
+              </Link>
+              <Button asChild variant="highlight">
                 <Link href="/inscription">Créer un compte</Link>
               </Button>
             </div>

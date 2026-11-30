@@ -61,7 +61,7 @@ export function LiveTicker({ className }: { className?: string }) {
       )}
       aria-live="polite"
     >
-      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#0E1A16] px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase dark:bg-white/10">
+      <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#111111] px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase dark:bg-white/10">
         <span className="live-dot" /> En direct
       </span>
       <AnimatePresence mode="wait">

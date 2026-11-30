@@ -21,10 +21,10 @@ function pinIcon(selected: boolean) {
     iconSize: [size, size * 1.28],
     iconAnchor: [size / 2, size * 1.28],
     popupAnchor: [0, -size * 1.1],
-    html: `<svg viewBox="0 0 140 180" width="${size}" height="${size * 1.28}" style="filter: drop-shadow(2px 3px 0 #0E1A16)">
-      <path d="M70 0C108.66 0 140 31.34 140 70C140 104.5 109.6 134 79.6 170.6C74.6 176.7 65.4 176.7 60.4 170.6C30.4 134 0 104.5 0 70C0 31.34 31.34 0 70 0Z" fill="${selected ? "#F08A24" : "#0F5C47"}" stroke="#0E1A16" stroke-width="8"/>
+    html: `<svg viewBox="0 0 140 180" width="${size}" height="${size * 1.28}" style="filter: drop-shadow(2px 3px 0 #111111)">
+      <path d="M70 0C108.66 0 140 31.34 140 70C140 104.5 109.6 134 79.6 170.6C74.6 176.7 65.4 176.7 60.4 170.6C30.4 134 0 104.5 0 70C0 31.34 31.34 0 70 0Z" fill="${selected ? "#1769E0" : "#0B4AA8"}" stroke="#111111" stroke-width="8"/>
       <circle cx="70" cy="70" r="34" fill="#FFFFFF"/>
-      <circle cx="70" cy="70" r="16" fill="${selected ? "#0F5C47" : "#F08A24"}"/>
+      <circle cx="70" cy="70" r="16" fill="${selected ? "#0B4AA8" : "#1769E0"}"/>
     </svg>`,
   });
 }
@@ -85,7 +85,7 @@ export default function RelayMapInner({
             <p style={{ margin: "4px 0 0", fontSize: 12 }}>
               {point.commune_label} · {point.address}
             </p>
-            <p style={{ margin: "2px 0 0", fontSize: 12, color: "#4A6058" }}>{point.opening_hours}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12, color: "#4B5563" }}>{point.opening_hours}</p>
             {onSelect && (
               <button
                 type="button"
@@ -93,10 +93,10 @@ export default function RelayMapInner({
                 style={{
                   marginTop: 8,
                   padding: "6px 12px",
-                  borderRadius: 999,
-                  border: "2px solid #0E1A16",
-                  background: "#F08A24",
-                  color: "#0E1A16",
+                  borderRadius: 6,
+                  border: "none",
+                  background: "#1769E0",
+                  color: "#FFFFFF",
                   fontWeight: 700,
                   cursor: "pointer",
                 }}

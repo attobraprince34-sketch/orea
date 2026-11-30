@@ -63,4 +63,4 @@ export function FormField({
 
 /** Style commun des <select> natifs (accessibles et fiables sur mobile). */
 export const selectClassName =
-  "select-chevron h-12 w-full appearance-none rounded-2xl border border-input bg-card pr-10 pl-4 text-base outline-none transition hover:border-foreground/25 focus-visible:border-foreground/60 focus-visible:ring-4 focus-visible:ring-ring/25 aria-invalid:border-destructive md:text-[15px]";
+  "select-chevron h-12 w-full appearance-none rounded-[8px] border border-input bg-card pr-10 pl-4 text-base outline-none transition hover:border-foreground/25 focus-visible:border-foreground/60 focus-visible:ring-4 focus-visible:ring-ring/25 aria-invalid:border-destructive md:text-[15px]";
