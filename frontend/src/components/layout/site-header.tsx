@@ -1,6 +1,7 @@
 "use client";
 
 import { LayoutDashboard, LogOut, Menu, ShieldCheck, Store, UserRound } from "lucide-react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -28,7 +29,7 @@ export const NAV = [
   { href: "/#points-relais", label: "Points relais" },
 ];
 
-const SHELL = "sticky top-0 z-40 border-b border-transparent bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70";
+const SHELL = "sticky top-0 z-40 transition-[transform,box-shadow,background-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] border-b border-transparent bg-background/80 backdrop-blur-xl supports-[backdrop-filter]:bg-background/70";
 
 /** En-tête statique (pré-rendu) affiché le temps que l'en-tête complet arrive. */
 export function HeaderFallback() {
@@ -48,6 +49,17 @@ export function SiteHeader() {
   const router = useRouter();
   const { user, status, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  // Se cache quand on descend, réapparaît dès qu'on remonte.
+  const { scrollY } = useScroll();
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const previous = scrollY.getPrevious() ?? 0;
+    setHidden(y > previous && y > 240 && !open);
+    setScrolled(y > 12);
+  });
 
   const signOut = async () => {
     await logout();
@@ -55,7 +67,9 @@ export function SiteHeader() {
   };
 
   return (
-    <header className={SHELL}>
+    <header
+      className={cn(SHELL, hidden && "-translate-y-full", scrolled && "shadow-[0_8px_30px_-18px_rgba(14,26,22,0.35)]")}
+    >
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-highlight focus:px-4 focus:py-2 focus:font-semibold focus:text-highlight-foreground"
@@ -68,19 +82,33 @@ export function SiteHeader() {
         </Link>
 
         {/* Navigation centrée, comme la référence */}
-        <nav aria-label="Navigation principale" className="hidden items-center gap-1 lg:flex">
+        <nav
+          aria-label="Navigation principale"
+          className="hidden items-center gap-1 lg:flex"
+          onPointerLeave={() => setHovered(null)}
+        >
           {NAV.map((item) => {
             const active = pathname === item.href;
+            const pill = hovered ? hovered === item.href : active;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
+                onPointerEnter={() => setHovered(item.href)}
                 className={cn(
-                  "rounded-full px-4 py-2 text-[15px] font-medium text-foreground/70 transition-colors hover:text-foreground",
-                  active && "bg-muted text-foreground",
+                  "relative isolate rounded-full px-4 py-2 text-[15px] font-medium text-foreground/70 transition-colors hover:text-foreground",
+                  active && "text-foreground",
                 )}
               >
+                {/* Pastille qui glisse vers le lien survolé (ou la page active). */}
+                {pill && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 -z-10 rounded-full bg-muted"
+                    transition={{ type: "spring", stiffness: 500, damping: 38 }}
+                  />
+                )}
                 {item.label}
               </Link>
             );

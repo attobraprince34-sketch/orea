@@ -1,11 +1,12 @@
 "use client";
 
 import { Camera, Search } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { EASE_OUT, Magnetic, RevealLines } from "@/components/common/motion";
 import { HeroCollage } from "@/components/landing/hero-collage";
 import { LiveTicker } from "@/components/live/live-ticker";
 import { ArrowBadge, Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ type Mode = "lost" | "found";
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 18 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 0.9, delay, ease: EASE_OUT },
 });
 
 export function Hero() {
@@ -31,19 +32,26 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden">
+      {/* Halos de couleur qui dérivent lentement : donnent de la vie sans distraire. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
+        <span className="animate-aurora absolute -top-32 -left-24 size-136 rounded-full bg-brand-200/50 blur-3xl dark:bg-brand-800/30" />
+        <span className="animate-aurora absolute top-1/3 -right-40 size-120 rounded-full bg-glow-200/60 blur-3xl [animation-delay:-6s] dark:bg-glow-800/20" />
+      </div>
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 pt-8 pb-16 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-16 lg:pb-24">
         <div className="min-w-0 max-w-xl">
           <motion.p {...rise(0)} className="eyebrow">
             Pièces perdues & retrouvées · Abidjan
           </motion.p>
 
-          <motion.h1 {...rise(0.06)} className="display mt-5 text-[2.7rem] sm:text-6xl lg:text-[4.1rem] xl:text-[4.4rem]">
-            Perdu ta pièce&nbsp;?
-            <br />
-            On la retrouve
-            <br />
-            <span className="highlight-marker">ensemble</span>.
-          </motion.h1>
+          <RevealLines
+            delay={0.1}
+            className="display mt-5 text-[2.7rem] sm:text-6xl lg:text-[4.1rem] xl:text-[4.4rem]"
+            lines={[
+              <>Perdu ta pièce&nbsp;?</>,
+              "On la retrouve",
+              <><span className="highlight-marker marker-draw">ensemble</span>.</>,
+            ]}
+          />
 
           <motion.p {...rise(0.12)} className="mt-6 max-w-md text-lg text-muted-foreground sm:text-xl">
             CNI, passeport, permis… Orea relie ceux qui trouvent à ceux qui cherchent.
@@ -63,12 +71,20 @@ export function Hero() {
                   aria-selected={mode === value}
                   onClick={() => setMode(value)}
                   className={cn(
-                    "flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition sm:px-4",
-                    mode === value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                    "relative flex items-center justify-center gap-2 rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors sm:px-4",
+                    mode === value ? "text-foreground" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Icon className="size-4" aria-hidden />
-                  <span>
+                  {/* La pastille glisse d'un onglet à l'autre. */}
+                  {mode === value && (
+                    <motion.span
+                      layoutId="hero-mode-pill"
+                      className="absolute inset-0 rounded-full bg-card shadow-sm"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                  <Icon className="relative size-4" aria-hidden />
+                  <span className="relative">
                     {label}
                     <span className="hidden sm:inline">&nbsp;{more}</span>
                   </span>
@@ -76,8 +92,14 @@ export function Hero() {
               ))}
             </div>
 
+            <AnimatePresence mode="wait" initial={false}>
             {mode === "lost" ? (
-              <form
+              <motion.form
+                key="lost"
+                initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
                 onSubmit={search}
                 role="search"
                 className="mt-3 flex items-center gap-2 rounded-full bg-card p-1.5 pl-5 shadow-[var(--shadow-card)] ring-1 ring-border focus-within:ring-2 focus-within:ring-foreground/40"
@@ -96,16 +118,26 @@ export function Hero() {
                   <Search className="sm:hidden" aria-hidden />
                   <span className="sr-only sm:not-sr-only">Chercher</span>
                 </Button>
-              </form>
+              </motion.form>
             ) : (
-              <div className="mt-3">
-                <Button asChild variant="highlight" size="xl">
-                  <Link href="/declarer/trouve">
-                    Déclarer une pièce trouvée <ArrowBadge />
-                  </Link>
-                </Button>
-              </div>
+              <motion.div
+                key="found"
+                className="mt-3"
+                initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.35, ease: EASE_OUT }}
+              >
+                <Magnetic>
+                  <Button asChild variant="highlight" size="xl">
+                    <Link href="/declarer/trouve">
+                      Déclarer une pièce trouvée <ArrowBadge />
+                    </Link>
+                  </Button>
+                </Magnetic>
+              </motion.div>
             )}
+            </AnimatePresence>
           </motion.div>
 
           <motion.p {...rise(0.24)} className="mt-5 text-sm text-muted-foreground">

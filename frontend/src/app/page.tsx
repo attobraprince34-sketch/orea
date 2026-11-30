@@ -6,6 +6,7 @@ import {
   HowItWorks,
   Journeys,
   RelaySection,
+  ScrollMarquee,
   Security,
   Stats,
 } from "@/components/landing/sections";
@@ -18,6 +19,7 @@ export default function HomePage() {
       <DocTypesMarquee />
       <HowItWorks />
       <Journeys />
+      <ScrollMarquee />
       <Security />
       <RelaySection />
       <Stats />

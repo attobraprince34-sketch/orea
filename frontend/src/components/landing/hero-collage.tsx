@@ -11,16 +11,27 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Sparkles } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { PinMark } from "@/components/brand/logo";
 import { DocCard } from "@/components/illustrations/id-cards";
 import { Mascot } from "@/components/brand/mascot";
-import { AnimatedCounter } from "@/components/common/motion";
+import { AnimatedCounter, useReducedMotionSafe } from "@/components/common/motion";
 import { api } from "@/lib/api";
 import type { PublicStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
+
+/** Position du pointeur dans le collage, de -0,5 à 0,5 sur chaque axe. */
+const PointerContext = createContext<{ x: MotionValue<number>; y: MotionValue<number> } | null>(null);
 
 function Piece({
   x,
@@ -31,6 +42,7 @@ function Piece({
   className,
   children,
   float = false,
+  depth = 1,
 }: {
   x: number;
   y: number;
@@ -40,12 +52,26 @@ function Piece({
   className?: string;
   children?: ReactNode;
   float?: boolean;
+  /** Profondeur : plus elle est grande, plus la forme suit le pointeur. */
+  depth?: number;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
+  const pointer = useContext(PointerContext);
+  const fallback = useMotionValue(0);
+  const tx = useTransform(pointer?.x ?? fallback, (v) => v * depth * 36);
+  const ty = useTransform(pointer?.y ?? fallback, (v) => v * depth * 36);
   return (
     <motion.div
       className={cn("absolute", className)}
-      style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: h ? `${h}%` : undefined, aspectRatio: h ? undefined : "1" }}
+      style={{
+        left: `${x}%`,
+        top: `${y}%`,
+        width: `${w}%`,
+        height: h ? `${h}%` : undefined,
+        aspectRatio: h ? undefined : "1",
+        x: tx,
+        y: ty,
+      }}
       initial={reduce ? false : { opacity: 0, scale: 0.6, rotate: -8 }}
       animate={{ opacity: 1, scale: 1, rotate: 0 }}
       transition={{ type: "spring", stiffness: 220, damping: 18, delay }}
@@ -72,9 +98,30 @@ function Sparkle({ className }: { className?: string }) {
 }
 
 export function HeroCollage() {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe();
   const { data } = useQuery({ queryKey: ["public-stats"], queryFn: () => api<PublicStats>("/stats/public") });
   const [toast, setToast] = useState(false);
+
+  // Parallaxe : les formes suivent le pointeur (chacune selon sa profondeur)
+  // et le collage remonte un peu plus vite que la page au défilement.
+  const ref = useRef<HTMLDivElement>(null);
+  const spring = { stiffness: 90, damping: 18, mass: 0.6 };
+  const px = useSpring(0, spring);
+  const py = useSpring(0, spring);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const scrollY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -90]);
+  const scrollRotate = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -4]);
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    px.set((event.clientX - rect.left) / rect.width - 0.5);
+    py.set((event.clientY - rect.top) / rect.height - 0.5);
+  };
+  const onPointerLeave = () => {
+    px.set(0);
+    py.set(0);
+  };
 
   // La notification de correspondance apparaît puis disparaît, en boucle.
   useEffect(() => {
@@ -92,21 +139,29 @@ export function HeroCollage() {
   }, [reduce]);
 
   return (
-    <div className="@container relative mx-auto aspect-square w-full max-w-[580px]" aria-hidden>
+    <PointerContext.Provider value={{ x: px, y: py }}>
+    <motion.div
+      ref={ref}
+      className="@container relative mx-auto aspect-square w-full max-w-[580px]"
+      style={{ y: scrollY, rotate: scrollRotate }}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      aria-hidden
+    >
       {/* Petit cercle en contour */}
-      <Piece x={30} y={0} w={5} delay={0.5}>
+      <Piece x={30} y={0} w={5} delay={0.5} depth={2.2}>
         <span className="block size-full rounded-full border-[2.5px] border-ink" />
       </Piece>
 
       {/* Rond orange : Ori fait coucou */}
-      <Piece x={1} y={3} w={31} delay={0.05}>
+      <Piece x={1} y={3} w={31} delay={0.05} depth={0.8}>
         <div className="relative size-full overflow-hidden rounded-full bg-highlight">
           <Mascot mood="wave" className="absolute -bottom-[6%] left-1/2 h-[92%] -translate-x-1/2" />
         </div>
       </Piece>
 
       {/* Carte noire : pièces signalées */}
-      <Piece x={35} y={5} w={35} h={34} delay={0.15}>
+      <Piece x={35} y={5} w={35} h={34} delay={0.15} depth={0.5}>
         <div className="shape-leaf-r flex size-full flex-col justify-between bg-[#0E1A16] pt-[24%] dark:bg-[#21423A] pr-[10%] pb-[10%] pl-[20%] text-white">
           <p className="text-[3.3cqw] leading-tight font-medium text-white/80">
             Pièces
@@ -120,14 +175,14 @@ export function HeroCollage() {
       </Piece>
 
       {/* Pilule menthe : une pièce d'identité */}
-      <Piece x={73} y={1} w={25} h={44} delay={0.25} float>
+      <Piece x={73} y={1} w={25} h={44} delay={0.25} float depth={1.4}>
         <div className="relative grid size-full place-items-center overflow-hidden rounded-full bg-brand-300">
           <DocCard type="passeport" className="h-[70%] rotate-[-10deg]" />
         </div>
       </Piece>
 
       {/* Bloc émeraude : le téléphone photographie la pièce */}
-      <Piece x={0} y={35} w={42} h={42} delay={0.2}>
+      <Piece x={0} y={35} w={42} h={42} delay={0.2} depth={0.6}>
         <div className="relative size-full overflow-hidden rounded-[11cqw] rounded-tr-[4cqw] bg-brand-700">
           <div className="absolute top-[12%] left-[9%] h-[40%] -rotate-6">
             <DocCard type="cni" className="h-full" />
@@ -146,17 +201,17 @@ export function HeroCollage() {
       </Piece>
 
       {/* Étoile */}
-      <Piece x={45} y={44} w={17} delay={0.45}>
+      <Piece x={45} y={44} w={17} delay={0.45} depth={2}>
         <Sparkle className="size-full animate-spin-slow text-ink" />
       </Piece>
 
       {/* Quart de cercle orange clair */}
-      <Piece x={70} y={47} w={22} h={23} delay={0.35}>
+      <Piece x={70} y={47} w={22} h={23} delay={0.35} depth={1.1}>
         <span className="block size-full rounded-tr-full rounded-br-[3cqw] bg-glow-300" />
       </Piece>
 
       {/* Carte menthe : pièces rendues */}
-      <Piece x={31} y={66} w={31} h={31} delay={0.3}>
+      <Piece x={31} y={66} w={31} h={31} delay={0.3} depth={0.7}>
         <div className="shape-leaf flex size-full flex-col justify-between bg-brand-200 p-[13%] text-[#0E1A16]">
           <p className="pl-[8%] text-[3.2cqw] leading-tight font-medium">
             Pièces
@@ -170,12 +225,12 @@ export function HeroCollage() {
       </Piece>
 
       {/* Rond orange vif */}
-      <Piece x={66} y={73} w={15} delay={0.5} float>
+      <Piece x={66} y={73} w={15} delay={0.5} float depth={1.8}>
         <span className="block size-full rounded-full bg-highlight" />
       </Piece>
 
       {/* Petit triangle en contour */}
-      <Piece x={63} y={90} w={4.5} delay={0.6}>
+      <Piece x={63} y={90} w={4.5} delay={0.6} depth={2.4}>
         <svg viewBox="0 0 20 20" className="size-full rotate-12 text-ink" aria-hidden>
           <path d="M3 3 L17 10 L3 17 Z" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
         </svg>
@@ -202,6 +257,7 @@ export function HeroCollage() {
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </motion.div>
+    </PointerContext.Provider>
   );
 }

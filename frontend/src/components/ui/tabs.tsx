@@ -3,23 +3,47 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
+import { motion } from "motion/react"
 import { Tabs as TabsPrimitive } from "radix-ui"
+
+/** Onglet actif + identifiant unique : permet à la pastille de glisser d'un onglet à l'autre. */
+const TabsMotionContext = React.createContext<{ current?: string; id: string } | null>(null)
 
 function Tabs({
   className,
   orientation = "horizontal",
+  value,
+  defaultValue,
+  onValueChange,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Root>) {
+  // Onglet affiché tout de suite au clic (optimiste), même quand le parent ne met
+  // à jour `value` qu'après une navigation (ex. ?onglet= dans l'URL).
+  const [inner, setInner] = React.useState(value ?? defaultValue)
+  const [lastValue, setLastValue] = React.useState(value)
+  if (value !== lastValue) {
+    setLastValue(value)
+    if (value !== undefined) setInner(value)
+  }
+  const id = React.useId()
+  const current = inner
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-2 data-horizontal:flex-col",
-        className
-      )}
-      {...props}
-    />
+    <TabsMotionContext.Provider value={{ current, id }}>
+      <TabsPrimitive.Root
+        data-slot="tabs"
+        data-orientation={orientation}
+        value={current}
+        onValueChange={(next) => {
+          setInner(next)
+          onValueChange?.(next)
+        }}
+        className={cn(
+          "group/tabs flex gap-2 data-horizontal:flex-col",
+          className
+        )}
+        {...props}
+      />
+    </TabsMotionContext.Provider>
   )
 }
 
@@ -56,8 +80,15 @@ function TabsList({
 
 function TabsTrigger({
   className,
+  indicatorClassName,
+  children,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+}: React.ComponentProps<typeof TabsPrimitive.Trigger> & {
+  /** Classes de la pastille animée de l'onglet actif (ex. « bg-ink »). Sans elle, pas de pastille. */
+  indicatorClassName?: string
+}) {
+  const motionCtx = React.useContext(TabsMotionContext)
+  const active = motionCtx?.current === props.value
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
@@ -66,15 +97,27 @@ function TabsTrigger({
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
         "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        indicatorClassName && "isolate",
         className
       )}
       {...props}
-    />
+    >
+      {indicatorClassName && active && (
+        <motion.span
+          aria-hidden
+          layoutId={`tabs-pill-${motionCtx?.id}`}
+          className={cn("absolute inset-0 -z-10 rounded-[inherit]", indicatorClassName)}
+          transition={{ type: "spring", stiffness: 460, damping: 36 }}
+        />
+      )}
+      {children}
+    </TabsPrimitive.Trigger>
   )
 }
 
 function TabsContent({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.Content>) {
   return (
@@ -82,7 +125,16 @@ function TabsContent({
       data-slot="tabs-content"
       className={cn("flex-1 text-sm outline-none", className)}
       {...props}
-    />
+    >
+      {/* Chaque onglet entre en fondu, avec un léger glissement. */}
+      <motion.div
+        initial={{ opacity: 0, y: 14, filter: "blur(4px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {children}
+      </motion.div>
+    </TabsPrimitive.Content>
   )
 }
 

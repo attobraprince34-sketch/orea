@@ -5,6 +5,7 @@ import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
+import { ScrollProgress, SmoothScroll } from "@/components/common/motion";
 import { LiveAlert } from "@/components/live/live-alert";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -40,8 +41,11 @@ export function Providers({ children }: { children: ReactNode }) {
         <AuthProvider>
           {/* « user » : les animations décoratives respectent la préférence système. */}
           <MotionConfig reducedMotion="user">
-            {children}
-            <LiveAlert />
+            <SmoothScroll>
+              <ScrollProgress />
+              {children}
+              <LiveAlert />
+            </SmoothScroll>
           </MotionConfig>
           <Toaster position="top-center" richColors closeButton />
         </AuthProvider>
