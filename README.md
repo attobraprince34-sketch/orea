@@ -15,14 +15,15 @@ CNI, passeport, permis de conduire, carte d'étudiant, carte grise et attestatio
 ## Sommaire
 
 1. [Captures](#captures)
-2. [Lancement en une commande](#lancement-en-une-commande)
-3. [Comptes de test](#comptes-de-test)
-4. [Fonctionnalités](#fonctionnalités)
-5. [Sécurité et confidentialité](#sécurité-et-confidentialité)
-6. [Architecture](#architecture)
-7. [Développement local sans Docker](#développement-local-sans-docker)
-8. [Tests](#tests)
-9. [Configuration](#configuration)
+2. [Lancement en local (sans Docker)](#lancement-en-local-sans-docker)
+3. [Lancement en une commande (Docker)](#lancement-en-une-commande-docker)
+4. [Comptes de test](#comptes-de-test)
+5. [Fonctionnalités](#fonctionnalités)
+6. [Sécurité et confidentialité](#sécurité-et-confidentialité)
+7. [Architecture](#architecture)
+8. [Développement local sans Docker](#développement-local-sans-docker)
+9. [Tests](#tests)
+10. [Configuration](#configuration)
 
 ---
 
@@ -98,27 +99,26 @@ Un aperçu de l'application sans avoir à la lancer. Les captures sont faites av
 
 ![Administration : centre de contrôle](docs/captures/30-admin-1-vue-densemble.png)
 
-<sub>Centre de contrôle : taux de réussite, carte thermique d'Abidjan, activité en direct, entonnoir du signalement à la restitution, statistiques par commune et par type de pièce.</sub>
+<sub>Centre de contrôle : indicateurs avec évolution sur 7 jours, jauge de réussite, activité des 30 derniers jours, bloc « À traiter » (réclamations bloquées, pièces qui dorment au relais, QR bientôt expirés…), carte thermique d'Abidjan, performance de chaque point relais, statuts des pièces, entonnoir avec taux de passage, calendrier d'activité, flux en direct. Vert = réussi, ambre = à surveiller, rouge = problème.</sub>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/captures/30-admin-2-points-relais.png" alt="Gestion des points relais"><br><sub><b>Points relais</b> : ajout, modification, activation</sub></td>
-    <td width="50%"><img src="docs/captures/30-admin-3-utilisateurs.png" alt="Gestion des utilisateurs"><br><sub><b>Utilisateurs</b></sub></td>
+    <td width="50%"><img src="docs/captures/31-admin-sombre.png" alt="Centre de contrôle en mode sombre"><br><sub><b>Mode sombre</b> : le tableau de bord suit le thème du site.</sub></td>
+    <td width="50%"><img src="docs/captures/30-admin-5-journal.png" alt="Journal d'audit"><br><sub><b>Journal d'audit</b> : tableau paginé, triable, filtrable par famille d'actions.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/captures/30-admin-2-points-relais.png" alt="Gestion des points relais"><br><sub><b>Points relais</b> : stock et restitutions par relais, activation en un clic.</sub></td>
+    <td width="50%"><img src="docs/captures/30-admin-3-utilisateurs.png" alt="Gestion des utilisateurs"><br><sub><b>Utilisateurs</b> : recherche, filtres par rôle et par statut.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/captures/30-admin-4-moderation.png" alt="Modération des déclarations"><br><sub><b>Modération</b> : liseré coloré selon le statut de chaque déclaration.</sub></td>
+    <td width="50%"><img src="docs/captures/32-admin-moderation-statut.png" alt="Changement de statut depuis la pastille"><br><sub>Le statut se change directement depuis sa pastille (action enregistrée dans le journal).</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/captures/33-admin-utilisateurs-role.png" alt="Changement de rôle d'un utilisateur"><br><sub>Rôle, rattachement à un relais et activation depuis le menu « … ».</sub></td>
+    <td width="50%"></td>
   </tr>
 </table>
-
-<details>
-<summary>Voir la modération et le journal d'audit</summary>
-
-**Modération** des déclarations
-
-![Modération](docs/captures/30-admin-4-moderation.png)
-
-**Journal** d'audit
-
-![Journal](docs/captures/30-admin-5-journal.png)
-
-</details>
 
 ---
 
@@ -223,21 +223,23 @@ Le déroulé complet de la démo de 3 minutes est dans [SCENARIO_DEMO.md](SCENAR
 - Photo floutée de la pièce, pour reconnaître le document physique.
 
 **Administrateur**
-- Indicateurs et graphiques : pièces trouvées et restituées, taux de réussite, communes les plus concernées, types de pièces, délai moyen de retour.
-- Gestion des points relais et des utilisateurs (rôles, activation, rattachement à un relais).
-- Modération des déclarations et **journal d'audit**.
+- Indicateurs et graphiques : pièces trouvées et restituées (avec évolution sur 7 jours), taux de réussite, communes les plus concernées, types de pièces, délai moyen de retour, statuts, calendrier d'activité.
+- Bloc **« À traiter »** : réclamations bloquées, numéros erronés, pièces au relais depuis plus de 14 jours, QR codes et déclarations bientôt expirés.
+- **Performance des points relais** : pièces à réceptionner, en stock, rendues, ancienneté du stock.
+- Gestion des points relais et des utilisateurs (rôles, activation, rattachement à un relais), modération des déclarations et **journal d'audit**, dans des tableaux paginés, triables et filtrables.
 
 **Innovations**
 - **Alerte en direct, en plein écran** : quand une pièce correspondant à ta perte est déclarée, ton écran s'illumine tout seul en quelques secondes (confettis, Ori qui saute, bouton « Récupérer ma pièce »).
 - **« Pourquoi c'est ta pièce ? »** : une jauge de confiance animée et des raisons lisibles (prénoms inversés détectés, même date de naissance, même commune…). L'IA explique sa décision sans jamais révéler de donnée.
 - **Avis de recherche à partager sur WhatsApp** : Orea génère une affiche avec QR code (initiales seulement). Celui qui trouve la pièce scanne et la déclare en une minute.
-- **Centre de contrôle admin** : carte thermique d'Abidjan en mode nuit, flux d'activité en direct, anneau de réussite, entonnoir « signalée → restituée », indicateurs avec mini-courbes.
+- **Centre de contrôle admin** : carte thermique d'Abidjan, flux d'activité en direct, jauge de réussite, entonnoir « signalée → restituée », alertes « À traiter », indicateurs avec mini-courbes, en clair comme en sombre.
 - **Fil « en direct » sur l'accueil** : les derniers événements réels, totalement anonymes.
 - **Application installable** (PWA) : icône Orea sur l'écran d'accueil du téléphone, avec raccourcis « J'ai trouvé » et « J'ai perdu ».
 
 **Expérience**
 - Mascotte **Ori**, dérivée de l'épingle du logo, avec six humeurs : accueil, recherche, lecture, vide, erreur, fête.
 - Confettis aux couleurs de la charte quand une correspondance est trouvée ou une pièce restituée.
+- Motion design fluide : défilement inertiel, titres révélés ligne par ligne, bulles d'icônes en parallaxe, cartes qui s'inclinent sous la souris, transitions entre les pages.
 - Mode sombre complet, mise en page du téléphone à l'ordinateur, navigation au clavier, respect de « réduire les animations ».
 
 ---
