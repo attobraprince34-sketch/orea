@@ -42,7 +42,7 @@ function AdminInner() {
           ].map(([value, label, Icon]) => {
             const I = Icon as typeof Store;
             return (
-              <TabsTrigger key={value as string} value={value as string} indicatorClassName="bg-ink" className="h-10 flex-none gap-2 rounded-full px-4 text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-ink-foreground data-[state=active]:shadow-none">
+              <TabsTrigger key={value as string} value={value as string} indicatorClassName="bg-ink" className="h-10 flex-none gap-2 rounded-full px-4 text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-ink-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-ink-foreground">
                 <I className="size-4" /> {label as string}
               </TabsTrigger>
             );

@@ -4,24 +4,55 @@ Les agrégats sont calculés avec des requêtes SQL portables (PostgreSQL et SQL
 """
 
 import time
+import uuid
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import FoundDocument, LostReport, Match, RelayPoint, User
+from app.core.config import settings
+from app.db.base import utcnow
+from app.models import (
+    Claim,
+    ClaimAttempt,
+    FoundDocument,
+    LostReport,
+    Match,
+    PickupCode,
+    RelayPoint,
+    User,
+)
 from app.models.enums import (
     DOC_TYPE_LABELS,
+    OPEN_STATUSES,
     STATUS_LABELS,
+    ClaimStatus,
     Commune,
     DeclarationStatus,
     DocType,
     commune_label,
 )
-from app.schemas.stats import ActivityItem, AdminStats, CountByLabel, DailyPoint, PublicStats
+from app.schemas.stats import (
+    ActivityItem,
+    AdminAlerts,
+    AdminStats,
+    CountByLabel,
+    DailyPoint,
+    PublicStats,
+    RelayPerformance,
+)
 
 _PUBLIC_CACHE: tuple[float, PublicStats] | None = None
 PUBLIC_CACHE_SECONDS = 60
+
+# Seuils d'alerte du tableau de bord.
+STALE_STOCK_DAYS = 14  # une pièce qui dort au relais au-delà mérite une relance
+EXPIRING_SOON_DAYS = 3  # QR codes à rappeler à leur propriétaire
+DECLARATION_WARNING_DAYS = 7  # déclarations bientôt expirées
+
+# Pièce encore attendue par son propriétaire (ni rendue, ni annulée, ni expirée).
+WAITING_STATUSES = (DeclarationStatus.PENDING, DeclarationStatus.MATCHED, DeclarationStatus.CLAIMED)
 
 
 def _count(db: Session, model: type, *conditions: object) -> int:
@@ -124,6 +155,106 @@ def admin_stats(db: Session, days: int = 30) -> AdminStats:
             for s, n in by_status_rows
         ],
         timeline=_timeline(db, days),
+        by_relay=_relay_performance(db),
+        alerts=_alerts(db),
+    )
+
+
+@dataclass
+class _RelayTally:
+    awaiting: int = 0
+    in_stock: int = 0
+    returned: int = 0
+    stock_ages: list[float] = field(default_factory=list)
+
+
+def _relay_performance(db: Session) -> list[RelayPerformance]:
+    """Une ligne par point relais, agrégée en Python (portable PostgreSQL et SQLite)."""
+    now = utcnow()
+    tallies: dict[uuid.UUID, _RelayTally] = {}
+    rows = db.execute(
+        select(FoundDocument.relay_point_id, FoundDocument.status, FoundDocument.received_at)
+        .where(FoundDocument.status != DeclarationStatus.CANCELLED)
+    ).all()
+    for relay_id, status, received_at in rows:
+        tally = tallies.setdefault(relay_id, _RelayTally())
+        if status == DeclarationStatus.RETURNED:
+            tally.returned += 1
+        elif status in WAITING_STATUSES and received_at is None:
+            tally.awaiting += 1
+        elif status in WAITING_STATUSES:
+            tally.in_stock += 1
+            tally.stock_ages.append((now - received_at).total_seconds() / 86400)
+
+    result = []
+    for relay in db.scalars(select(RelayPoint).order_by(RelayPoint.name)).all():
+        tally = tallies.get(relay.id, _RelayTally())
+        result.append(
+            RelayPerformance(
+                id=relay.id,
+                name=relay.name,
+                commune_label=commune_label(relay.commune),
+                awaiting=tally.awaiting,
+                in_stock=tally.in_stock,
+                returned=tally.returned,
+                oldest_stock_days=round(max(tally.stock_ages), 1) if tally.stock_ages else None,
+            )
+        )
+    return result
+
+
+def _alerts(db: Session) -> AdminAlerts:
+    now = utcnow()
+    locked = db.execute(
+        select(ClaimAttempt.user_id, ClaimAttempt.found_document_id)
+        .where(
+            ClaimAttempt.success.is_(False),
+            ClaimAttempt.created_at >= now - timedelta(hours=settings.CLAIM_LOCK_HOURS),
+        )
+        .group_by(ClaimAttempt.user_id, ClaimAttempt.found_document_id)
+        .having(func.count() >= settings.CLAIM_MAX_ATTEMPTS)
+    ).all()
+    expiring_codes = int(
+        db.scalar(
+            select(func.count())
+            .select_from(PickupCode)
+            .join(Claim, Claim.id == PickupCode.claim_id)
+            .where(
+                PickupCode.used_at.is_(None),
+                Claim.status == ClaimStatus.ACTIVE,
+                PickupCode.expires_at > now,
+                PickupCode.expires_at <= now + timedelta(days=EXPIRING_SOON_DAYS),
+            )
+        )
+        or 0
+    )
+    expiry_limit = now - timedelta(
+        days=settings.DECLARATION_EXPIRY_DAYS - DECLARATION_WARNING_DAYS
+    )
+    return AdminAlerts(
+        locked_claims=len(locked),
+        failed_attempts_7d=_count(
+            db,
+            ClaimAttempt,
+            ClaimAttempt.success.is_(False),
+            ClaimAttempt.created_at >= now - timedelta(days=7),
+        ),
+        stale_stock=_count(
+            db,
+            FoundDocument,
+            FoundDocument.status.in_(WAITING_STATUSES),
+            FoundDocument.received_at.is_not(None),
+            FoundDocument.received_at <= now - timedelta(days=STALE_STOCK_DAYS),
+        ),
+        expiring_codes=expiring_codes,
+        expiring_declarations=_count(
+            db, FoundDocument, FoundDocument.status.in_(OPEN_STATUSES),
+            FoundDocument.created_at <= expiry_limit,
+        )
+        + _count(
+            db, LostReport, LostReport.status.in_(OPEN_STATUSES),
+            LostReport.created_at <= expiry_limit,
+        ),
     )
 
 

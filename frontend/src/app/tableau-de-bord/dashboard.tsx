@@ -75,7 +75,7 @@ function DashboardInner({ user }: { user: User }) {
             <TabsTrigger
               key={value}
               value={value}
-              indicatorClassName="bg-ink" className="h-10 flex-none gap-2 rounded-full px-4 text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-ink-foreground data-[state=active]:shadow-none"
+              indicatorClassName="bg-ink" className="h-10 flex-none gap-2 rounded-full px-4 text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:text-ink-foreground data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-transparent dark:data-[state=active]:text-ink-foreground"
             >
               <Icon className="size-4" /> {label}
               {value === "notifications" && (notifications.data?.unread ?? 0) > 0 && (

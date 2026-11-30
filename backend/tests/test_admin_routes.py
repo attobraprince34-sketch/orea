@@ -32,6 +32,27 @@ def test_admin_stats(
     assert stats["timeline"][-1]["found"] == 1
 
 
+def test_admin_stats_relays_and_alerts(
+    client: TestClient, admin: User, finder: User, owner: User, relay: RelayPoint
+) -> None:
+    found = client.post(f"{API}/found", json=found_payload(relay), headers=auth(finder)).json()
+    # Un numéro erroné : compté dans les alertes de sécurité, sans bloquer (1 essai sur 5).
+    client.post(f"{API}/claims", headers=auth(owner), json={
+        "found_document_id": found["declaration"]["id"], "document_number": "ZZ 0000 0000"})
+
+    stats = client.get(f"{API}/admin/stats", headers=auth(admin)).json()
+    line = next(r for r in stats["by_relay"] if r["id"] == str(relay.id))
+    assert (line["awaiting"], line["in_stock"], line["returned"]) == (1, 0, 0)
+    assert line["oldest_stock_days"] is None
+    assert stats["alerts"] == {
+        "locked_claims": 0,
+        "failed_attempts_7d": 1,
+        "stale_stock": 0,
+        "expiring_codes": 0,
+        "expiring_declarations": 0,
+    }
+
+
 def test_admin_manages_relay_points(client: TestClient, admin: User) -> None:
     created = client.post(f"{API}/admin/relay-points", headers=auth(admin), json={
         "name": "Mairie de Yopougon", "commune": "yopougon", "address": "Place de la mairie",

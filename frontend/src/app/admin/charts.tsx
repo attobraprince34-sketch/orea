@@ -3,8 +3,8 @@
 /**
  * Graphiques du tableau de bord admin (Recharts).
  * Règles suivies : un seul axe, traits fins (2 px), légende + étiquettes directes
- * pour 2 séries, grille discrète, info-bulle au survol, vue tableau pour
- * l'accessibilité. Couleurs : --chart-1 / --chart-2, validées pour le daltonisme
+ * pour 3 séries, grille discrète, info-bulle au survol, vue tableau pour
+ * l'accessibilité. Couleurs : --chart-1 / -2 / -3, validées pour le daltonisme
  * et le contraste en mode clair ET sombre.
  */
 
@@ -54,17 +54,38 @@ function TableToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void
   );
 }
 
-/** Activité quotidienne : pièces signalées vs pièces restituées. */
+const ACTIVITY_SERIES = [
+  { key: "found", name: "Pièces signalées", short: "Signalées", color: "var(--chart-1)" },
+  { key: "returned", name: "Pièces rendues", short: "Rendues", color: "var(--chart-2)" },
+  { key: "lost", name: "Pertes déclarées", short: "Pertes", color: "var(--chart-3)" },
+] as const;
+
+/**
+ * Décalage vertical des étiquettes en bout de courbe : quand plusieurs courbes
+ * finissent au même niveau, on les empile au lieu de les superposer.
+ */
+function endLabelOffsets(last: AdminStats["timeline"][number] | undefined): Record<string, number> {
+  const offsets: Record<string, number> = {};
+  if (!last) return offsets;
+  const sorted = [...ACTIVITY_SERIES].sort((a, b) => last[b.key] - last[a.key]);
+  let shift = 0;
+  sorted.forEach((s, index) => {
+    const previous = sorted[index - 1];
+    shift = previous && Math.abs(last[previous.key] - last[s.key]) <= 1 ? shift + 14 : 0;
+    offsets[s.key] = 4 - shift; // empilées vers le haut : jamais coupées par l'axe
+  });
+  return offsets;
+}
+
+/** Activité quotidienne : pièces signalées, rendues, et pertes déclarées. */
 export function ActivityChart({ timeline }: { timeline: AdminStats["timeline"] }) {
   const [table, setTable] = useState(false);
   const last = timeline[timeline.length - 1];
-  const series = [
-    { key: "found", name: "Pièces signalées", color: "var(--chart-1)" },
-    { key: "returned", name: "Pièces restituées", color: "var(--chart-2)" },
-  ] as const;
+  const series = ACTIVITY_SERIES;
+  const offsets = endLabelOffsets(last);
 
   return (
-    <figure className="surface bg-card p-5">
+    <figure className="h-full rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <figcaption>
           <p className="font-heading text-lg font-bold">Activité des 30 derniers jours</p>
@@ -94,7 +115,7 @@ export function ActivityChart({ timeline }: { timeline: AdminStats["timeline"] }
           </table>
         </div>
       ) : (
-        <div className="mt-4 h-72" role="img" aria-label={`Activité : ${last?.found ?? 0} pièces signalées et ${last?.returned ?? 0} restituées aujourd'hui.`}>
+        <div className="mt-4 h-72" role="img" aria-label={`Activité : ${last?.found ?? 0} pièces signalées, ${last?.returned ?? 0} rendues et ${last?.lost ?? 0} pertes déclarées aujourd'hui.`}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={timeline} margin={{ top: 10, right: 90, bottom: 0, left: -18 }}>
               <CartesianGrid stroke={GRID} strokeDasharray="3 4" vertical={false} />
@@ -119,12 +140,9 @@ export function ActivityChart({ timeline }: { timeline: AdminStats["timeline"] }
                     content={(props) => {
                       const { x, y, index } = props as { x: number; y: number; index: number };
                       if (index !== timeline.length - 1) return null;
-                      // Courbes qui finissent au même niveau : on écarte les deux étiquettes.
-                      const close = last !== undefined && Math.abs(last.found - last.returned) <= 1;
-                      const dy = close ? (s.key === "found" ? -6 : 14) : 4;
                       return (
-                        <text x={x + 8} y={y + dy} fontSize={12} fontWeight={600} fill="var(--foreground)">
-                          {s.key === "found" ? "Signalées" : "Restituées"}
+                        <text x={x + 8} y={y + (offsets[s.key] ?? 4)} fontSize={12} fontWeight={600} fill="var(--foreground)">
+                          {s.short}
                         </text>
                       );
                     }}
@@ -144,7 +162,7 @@ export function RankingChart({ title, subtitle, data }: { title: string; subtitl
   const [table, setTable] = useState(false);
   const rows = data.slice(0, 8);
   return (
-    <figure className="surface bg-card p-5">
+    <figure className="h-full rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)] sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <figcaption>
           <p className="font-heading text-lg font-bold">{title}</p>
@@ -167,7 +185,7 @@ export function RankingChart({ title, subtitle, data }: { title: string; subtitl
               <XAxis type="number" hide allowDecimals={false} />
               <YAxis type="category" dataKey="label" width={120} tick={AXIS} axisLine={false} tickLine={false} />
               <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)" }} />
-              <Bar dataKey="count" name="Pièces" fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={22}>
+              <Bar dataKey="count" name="Pièces" fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={22} isAnimationActive={false}>
                 <LabelList dataKey="count" position="right" fontSize={12} fontWeight={600} fill="var(--foreground)" />
               </Bar>
             </BarChart>

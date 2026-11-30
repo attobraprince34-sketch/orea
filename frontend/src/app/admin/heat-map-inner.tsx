@@ -5,7 +5,8 @@
 import "@/styles/leaflet.css";
 
 import L from "leaflet";
-import { useEffect } from "react";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, Tooltip, useMap } from "react-leaflet";
 
 import { ABIDJAN_CENTER, COMMUNE_CENTERS } from "@/lib/constants";
@@ -22,34 +23,47 @@ function heatIcon(count: number, max: number) {
   });
 }
 
-/** Assombrit les tuiles OSM standard (gratuites, sans clé) pour un rendu « nuit ». */
-function NightTiles() {
+/**
+ * Tuiles OSM standard (gratuites, sans clé), adoucies pour mettre les points en
+ * avant : désaturées en mode clair, inversées en « carte de nuit » en mode sombre.
+ */
+function ThemedTiles() {
   const map = useMap();
+  const { resolvedTheme } = useTheme();
   useEffect(() => {
     const pane = map.getPane("tilePane");
-    if (pane) pane.style.filter = "invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.92) saturate(0.35)";
-  }, [map]);
+    if (!pane) return;
+    pane.style.filter =
+      resolvedTheme === "dark"
+        ? "invert(1) hue-rotate(180deg) brightness(0.82) contrast(0.92) saturate(0.35)"
+        : "saturate(0.25) brightness(1.04) contrast(0.95)";
+  }, [map, resolvedTheme]);
   return null;
 }
 
 export default function HeatMapInner({ data }: { data: CountByLabel[] }) {
   const max = Math.max(...data.map((d) => d.count), 1);
+  // Nouvelle carte à chaque remontage (voir relay-map-inner) : react-leaflet
+  // réutiliserait sinon une carte déjà détruite au retour sur la page.
+  const [mapKey, setMapKey] = useState(0);
+  useEffect(() => () => setMapKey((key) => key + 1), []);
   return (
     <MapContainer
+      key={mapKey}
       center={ABIDJAN_CENTER}
       zoom={11}
       scrollWheelZoom={false}
       zoomControl={false}
       attributionControl
       className="h-full w-full"
-      style={{ background: "#0B0D12" }}
+      style={{ background: "var(--muted)" }}
     >
-      {/* Tuiles OpenStreetMap (gratuites, sans clé), assombries par filtre CSS. */}
+      {/* Tuiles OpenStreetMap (gratuites, sans clé), adoucies par filtre CSS. */}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <NightTiles />
+      <ThemedTiles />
       {data
         .filter((d) => COMMUNE_CENTERS[d.key])
         .map((d) => (

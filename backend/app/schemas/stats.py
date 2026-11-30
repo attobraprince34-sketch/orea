@@ -32,6 +32,28 @@ class DailyPoint(BaseModel):
     returned: int
 
 
+class RelayPerformance(BaseModel):
+    """Activité d'un point relais : ce qu'il doit recevoir, ce qu'il garde, ce qu'il a rendu."""
+
+    id: uuid.UUID
+    name: str
+    commune_label: str
+    awaiting: int  # pièces annoncées, pas encore déposées
+    in_stock: int  # pièces déposées qui attendent leur propriétaire
+    returned: int  # pièces rendues
+    oldest_stock_days: float | None  # ancienneté de la plus vieille pièce en stock
+
+
+class AdminAlerts(BaseModel):
+    """Ce qui demande l'attention de l'administrateur."""
+
+    locked_claims: int  # réclamations bloquées après trop de numéros erronés
+    failed_attempts_7d: int  # numéros erronés saisis ces 7 derniers jours
+    stale_stock: int  # pièces au relais depuis plus de STALE_STOCK_DAYS jours
+    expiring_codes: int  # QR codes actifs qui expirent sous EXPIRING_SOON_DAYS jours
+    expiring_declarations: int  # déclarations ouvertes qui expirent sous 7 jours
+
+
 class AdminStats(BaseModel):
     users: int
     documents_found: int
@@ -45,6 +67,8 @@ class AdminStats(BaseModel):
     by_doc_type: list[CountByLabel]
     by_status: list[CountByLabel]
     timeline: list[DailyPoint]
+    by_relay: list[RelayPerformance]
+    alerts: AdminAlerts
 
 
 class AuditOut(ORMModel):

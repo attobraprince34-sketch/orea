@@ -47,6 +47,14 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  /* États : vert = réussi, ambre = à surveiller, rouge = problème.
+     Toujours accompagnés d'une icône et d'un libellé, jamais la couleur seule. */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
 
   --color-brand-50: #eef4fe;
   --color-brand-100: #dde9fd;
@@ -114,13 +122,19 @@
   --ink-foreground: #ffffff;
   --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04), 0 14px 36px -20px rgb(17 17 17 / 0.22);
   --shadow-lift: 0 2px 4px rgb(17 17 17 / 0.05), 0 24px 48px -22px rgb(17 17 17 / 0.3);
-  /* Séries de graphiques : bleu vif, encre, bleu clair, gris, bleu très pâle
-     (luminosités bien distinctes, lisibles aussi par les daltoniens). */
+  /* Séries de graphiques : signalées (bleu), rendues (vert), pertes (violet).
+     Validées : bande de luminosité, chroma, séparation daltonisme, contraste. */
   --chart-1: #1769e0;
-  --chart-2: #111111;
-  --chart-3: #6fa3f2;
+  --chart-2: #16a34a;
+  --chart-3: #7c3aed;
   --chart-4: #6b7280;
   --chart-5: #b7d3fb;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
   --sidebar: #ffffff;
   --sidebar-foreground: #111111;
   --sidebar-primary: #1769e0;
@@ -158,10 +172,16 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -18px rgb(0 0 0 / 0.6);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 22px 44px -20px rgb(0 0 0 / 0.7);
   --chart-1: #4c8dff;
-  --chart-2: #f3f4f6;
-  --chart-3: #9cc3f7;
+  --chart-2: #16a34a;
+  --chart-3: #8b5cf6;
   --chart-4: #a3adbd;
   --chart-5: #1e3a70;
+  --success: #4ade80;
+  --success-soft: #0f2e1c;
+  --warning: #fbbf24;
+  --warning-soft: #3a2a0a;
+  --danger: #f87171;
+  --danger-soft: #3a1515;
   --sidebar: #141821;
   --sidebar-foreground: #f3f4f6;
   --sidebar-primary: #4c8dff;

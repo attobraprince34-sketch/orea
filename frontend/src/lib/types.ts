@@ -207,6 +207,26 @@ export interface AdminStats {
   by_doc_type: CountByLabel[];
   by_status: CountByLabel[];
   timeline: { day: string; found: number; lost: number; returned: number }[];
+  by_relay: RelayPerformance[];
+  alerts: AdminAlerts;
+}
+
+export interface RelayPerformance {
+  id: string;
+  name: string;
+  commune_label: string;
+  awaiting: number;
+  in_stock: number;
+  returned: number;
+  oldest_stock_days: number | null;
+}
+
+export interface AdminAlerts {
+  locked_claims: number;
+  failed_attempts_7d: number;
+  stale_stock: number;
+  expiring_codes: number;
+  expiring_declarations: number;
 }
 
 export interface Page<T> {
