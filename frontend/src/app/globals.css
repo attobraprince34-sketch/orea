@@ -311,7 +311,10 @@
 }
 
 /* Entrée de page (app/template.tsx) : fondu + glissement, transform et opacity seulement. */
-.page-enter { animation: page-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* « backwards » et non « both » : une fois l'animation finie, aucun style ne
+   persiste. Sinon la transformation « figée » ferait de ce bloc le repère de tous
+   les éléments en position fixe (curseur décalé, section épinglée déplacée). */
+.page-enter { animation: page-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @keyframes page-enter {
   from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }

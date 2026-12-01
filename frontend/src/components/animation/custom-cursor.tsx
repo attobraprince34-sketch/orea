@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { gsap } from "@/components/animation/gsap";
 import { CURSOR } from "@/lib/motion-config";
@@ -76,7 +77,9 @@ export function CustomCursor() {
   }, [enabled]);
 
   if (!enabled) return null;
-  return (
+  // Rendu directement dans <body> : aucun conteneur parent (transformé, filtré…)
+  // ne peut décaler ce curseur en position fixe ni le faire passer sous l'en-tête.
+  return createPortal(
     <>
       {/* Blanc + « différence » : reste visible sur fond clair comme sur fond sombre. */}
       <div
@@ -89,6 +92,7 @@ export function CustomCursor() {
         aria-hidden
         className="pointer-events-none fixed top-0 left-0 z-[100] -mt-[4px] -ml-[4px] size-2 rounded-full bg-white opacity-0 mix-blend-difference"
       />
-    </>
+    </>,
+    document.body,
   );
 }
