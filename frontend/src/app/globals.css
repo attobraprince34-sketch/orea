@@ -310,6 +310,27 @@
   50% { transform: translateY(-10px); }
 }
 
+/* Entrée de page (app/template.tsx) : fondu + glissement, transform et opacity seulement. */
+.page-enter { animation: page-enter 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Landing : avec JavaScript et animations permises, le hero attend son entrée
+   orchestrée (GSAP) au lieu d'apparaître puis de disparaître. Le script de
+   secours du layout ajoute `anim-failed` si les animations ne démarrent pas. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.anim-failed) [data-hero] { opacity: 0; }
+}
+
+/* Curseur personnalisé (ordinateur) : le curseur natif est masqué, sauf dans les champs. */
+.has-custom-cursor,
+.has-custom-cursor * { cursor: none !important; }
+.has-custom-cursor :is(input, textarea, select, [contenteditable="true"]) { cursor: auto !important; }
+
+/* Lignes du titre du hero coupées par SplitText : le masque ne doit pas rogner les accents. */
+.hero-line { padding-bottom: 0.08em; margin-bottom: -0.08em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

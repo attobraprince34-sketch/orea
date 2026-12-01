@@ -1,9 +1,12 @@
 "use client";
 
 /**
- * Hero de l'accueil : centré, entouré de bulles d'icônes qui flottent.
- * Au centre, une carte de recherche (nom, type de pièce, commune) utilisable
- * immédiatement, et la preuve sociale tirée des vraies statistiques de l'API.
+ * Hero de l'accueil : centré, entouré de bulles d'icônes, avec une scène 3D
+ * (l'épingle Orea) juste en dessous. Au centre, une carte de recherche
+ * utilisable immédiatement et la preuve sociale tirée des vraies statistiques.
+ *
+ * Les animations sont décrites par des attributs `data-hero` / `data-depth`
+ * et orchestrées par `LandingMotion` : ce composant ne contient que le contenu.
  */
 
 import { useQuery } from "@tanstack/react-query";
@@ -12,6 +15,7 @@ import {
   Camera,
   Car,
   ChevronDown,
+  CircleCheck,
   FileText,
   Fingerprint,
   GraduationCap,
@@ -22,42 +26,30 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 
-import { AnimatedCounter, EASE_OUT, Magnetic, RevealLines, useReducedMotionSafe } from "@/components/common/motion";
-import { LiveTicker } from "@/components/live/live-ticker";
+import { AnimatedCounter, Magnetic } from "@/components/common/motion";
+import { HeroStage } from "@/components/three/hero-stage";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { COMMUNES, DOC_TYPES } from "@/lib/constants";
 import type { PublicStats } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const rise = (delay: number) => ({
-  initial: { opacity: 0, y: 18 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.9, delay, ease: EASE_OUT },
-});
-
 /* ---------------------------------------------------------------------------
- * Bulles flottantes
+ * Bulles d'icônes
  * ------------------------------------------------------------------------- */
-
-/** Position du pointeur dans le hero, de -0,5 à 0,5 sur chaque axe. */
-const PointerContext = createContext<{ x: MotionValue<number>; y: MotionValue<number> } | null>(null);
-
 type Bubble = {
   icon: LucideIcon;
   label: string;
   color: string;
-  /** Position en % du hero. */
+  /** Position en % du bloc de contenu du hero. */
   x: number;
   y: number;
   /** Diamètre en px. */
   size: number;
-  /** Profondeur : plus elle est grande, plus la bulle suit le pointeur. */
+  /** Profondeur : plus elle est grande, plus la bulle suit la souris. */
   depth: number;
   /** Masquée sur petit écran pour laisser respirer le contenu. */
   desktopOnly?: boolean;
@@ -65,44 +57,37 @@ type Bubble = {
 
 // Des couleurs franches et variées, comme des icônes d'applications.
 const BUBBLES: Bubble[] = [
-  { icon: IdCard, label: "Carte d'identité", color: "#1769E0", x: 18, y: 14, size: 56, depth: 1.2 },
-  { icon: Car, label: "Permis de conduire", color: "#EA4335", x: 5, y: 36, size: 72, depth: 0.7 },
-  { icon: Fingerprint, label: "Empreinte chiffrée", color: "#7C3AED", x: 22, y: 42, size: 44, depth: 1.8, desktopOnly: true },
-  { icon: QrCode, label: "QR code de retrait", color: "var(--foreground)", x: 12, y: 63, size: 58, depth: 1 },
-  { icon: Camera, label: "Photo de la pièce", color: "#F59E0B", x: 26, y: 80, size: 48, depth: 1.5, desktopOnly: true },
-  { icon: FileText, label: "Attestation", color: "#0EA5E9", x: 80, y: 12, size: 56, depth: 1.1 },
-  { icon: MapPin, label: "Points relais", color: "#34A853", x: 94, y: 33, size: 72, depth: 0.7 },
-  { icon: ShieldCheck, label: "Sécurité", color: "#DB2777", x: 78, y: 37, size: 48, depth: 1.6, desktopOnly: true },
-  { icon: GraduationCap, label: "Carte d'étudiant", color: "#1769E0", x: 90, y: 64, size: 54, depth: 1.2 },
-  { icon: BellRing, label: "Alerte", color: "#EA4335", x: 74, y: 82, size: 46, depth: 1.9, desktopOnly: true },
+  { icon: IdCard, label: "Carte d'identité", color: "#1769E0", x: 17, y: 12, size: 56, depth: 1.2 },
+  { icon: Car, label: "Permis de conduire", color: "#EA4335", x: 6, y: 36, size: 72, depth: 0.7 },
+  { icon: Fingerprint, label: "Empreinte chiffrée", color: "#7C3AED", x: 21, y: 48, size: 44, depth: 1.8, desktopOnly: true },
+  { icon: QrCode, label: "QR code de retrait", color: "var(--foreground)", x: 9, y: 70, size: 58, depth: 1 },
+  { icon: Camera, label: "Photo de la pièce", color: "#F59E0B", x: 15, y: 93, size: 48, depth: 1.5, desktopOnly: true },
+  { icon: FileText, label: "Attestation", color: "#0EA5E9", x: 83, y: 10, size: 56, depth: 1.1 },
+  { icon: MapPin, label: "Points relais", color: "#34A853", x: 94, y: 32, size: 72, depth: 0.7 },
+  { icon: ShieldCheck, label: "Sécurité", color: "#DB2777", x: 79, y: 48, size: 48, depth: 1.6, desktopOnly: true },
+  { icon: GraduationCap, label: "Carte d'étudiant", color: "#1769E0", x: 91, y: 70, size: 54, depth: 1.2 },
+  { icon: BellRing, label: "Alerte", color: "#EA4335", x: 85, y: 93, size: 46, depth: 1.9, desktopOnly: true },
 ];
 
-function FloatingBubble({ bubble, index }: { bubble: Bubble; index: number }) {
-  const reduce = useReducedMotionSafe();
-  const pointer = useContext(PointerContext);
-  const fallback = useMotionValue(0);
-  const x = useTransform(pointer?.x ?? fallback, (v) => v * bubble.depth * 46);
-  const y = useTransform(pointer?.y ?? fallback, (v) => v * bubble.depth * 46);
+function FloatingBubble({ bubble }: { bubble: Bubble }) {
   const Icon = bubble.icon;
   return (
-    <motion.div
+    // Trois niveaux, trois transforms indépendants : position (CSS), souris (GSAP), flottement (GSAP).
+    <div
       aria-hidden
       className={cn("absolute -translate-x-1/2 -translate-y-1/2", bubble.desktopOnly ? "hidden lg:block" : "hidden sm:block")}
-      style={{ left: `${bubble.x}%`, top: `${bubble.y}%`, x, y }}
-      initial={{ opacity: 0, scale: 0.3 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.35 + index * 0.06 }}
+      style={{ left: `${bubble.x}%`, top: `${bubble.y}%` }}
     >
-      <div
-        className={cn(
-          "grid place-items-center rounded-full bg-card shadow-[0_10px_30px_-12px_rgb(17_17_17/0.25)] ring-1 ring-black/[0.04] dark:ring-white/10",
-          !reduce && "animate-float",
-        )}
-        style={{ width: bubble.size, height: bubble.size, animationDelay: `${-index * 0.9}s` }}
-      >
-        <Icon style={{ color: bubble.color, width: bubble.size * 0.42, height: bubble.size * 0.42 }} strokeWidth={2.2} />
+      <div data-hero="bubble" data-depth={bubble.depth}>
+        <div
+          data-float
+          className="grid place-items-center rounded-full bg-card shadow-[0_10px_30px_-12px_rgb(17_17_17/0.25)] ring-1 ring-black/[0.04] dark:ring-white/10"
+          style={{ width: bubble.size, height: bubble.size }}
+        >
+          <Icon style={{ color: bubble.color, width: bubble.size * 0.42, height: bubble.size * 0.42 }} strokeWidth={2.2} />
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -119,7 +104,7 @@ const AVATARS = [
 function SocialProof() {
   const { data } = useQuery({ queryKey: ["public-stats"], queryFn: () => api<PublicStats>("/stats/public") });
   return (
-    <motion.div {...rise(0.3)} className="mt-8 flex items-center justify-center gap-4">
+    <div data-hero="proof" className="mt-8 flex items-center justify-center gap-4">
       <div className="flex -space-x-2" aria-hidden>
         {AVATARS.map(({ initials, className }) => (
           <span
@@ -142,7 +127,7 @@ function SocialProof() {
           Sur <AnimatedCounter value={data?.documents_found ?? 0} /> signalées à Abidjan
         </p>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -181,8 +166,8 @@ function SearchCard() {
   };
 
   return (
-    <motion.form
-      {...rise(0.4)}
+    <form
+      data-hero="search"
       onSubmit={submit}
       role="search"
       aria-label="Chercher ma pièce"
@@ -221,7 +206,24 @@ function SearchCard() {
           <Search aria-hidden /> Rechercher
         </Button>
       </Magnetic>
-    </motion.form>
+    </form>
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Garanties (rassurer avant même la première recherche)
+ * ------------------------------------------------------------------------- */
+const PROMISES = ["100 % gratuit", "Numéros jamais stockés en clair", "QR code à usage unique"];
+
+function Promises() {
+  return (
+    <ul data-hero="trust" className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+      {PROMISES.map((promise) => (
+        <li key={promise} className="inline-flex items-center gap-1.5">
+          <CircleCheck className="size-4 text-success" aria-hidden /> {promise}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -229,64 +231,39 @@ function SearchCard() {
  * Hero
  * ------------------------------------------------------------------------- */
 export function Hero() {
-  const reduce = useReducedMotionSafe();
-  const spring = { stiffness: 70, damping: 18, mass: 0.7 };
-  const px = useSpring(0, spring);
-  const py = useSpring(0, spring);
-
-  const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (reduce || event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    px.set((event.clientX - rect.left) / rect.width - 0.5);
-    py.set((event.clientY - rect.top) / rect.height - 0.5);
-  };
-
   return (
-    <PointerContext.Provider value={{ x: px, y: py }}>
-      <section
-        className="relative overflow-hidden"
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => {
-          px.set(0);
-          py.set(0);
-        }}
-      >
-        {/* Lueur très douce derrière la carte de recherche. */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/3 -z-10 mx-auto h-[28rem] max-w-3xl rounded-full bg-glow-100/70 blur-3xl dark:bg-glow-900/30" />
+    <section data-hero-section className="relative overflow-hidden">
+      {/* Lueur très douce derrière la carte de recherche. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-[22rem] -z-10 mx-auto h-[28rem] max-w-3xl rounded-full bg-glow-100/70 blur-3xl dark:bg-glow-900/30" />
 
-        {BUBBLES.map((bubble, index) => (
-          <FloatingBubble key={bubble.label} bubble={bubble} index={index} />
+      <div data-hero-content className="relative">
+        {BUBBLES.map((bubble) => (
+          <FloatingBubble key={bubble.label} bubble={bubble} />
         ))}
 
-        <div className="relative mx-auto max-w-7xl px-5 pt-16 pb-20 text-center sm:px-8 lg:pt-24 lg:pb-28">
-          <motion.p {...rise(0)} className="text-lg text-muted-foreground sm:text-xl">
+        <div className="relative mx-auto max-w-7xl px-5 pt-14 pb-6 text-center sm:px-8 lg:pt-20 lg:pb-8">
+          {/* Pastille d'accroche, avec un point vert qui pulse : le service est actif. */}
+          <p
+            data-hero="eyebrow"
+            className="inline-flex items-center gap-2.5 rounded-full border bg-card/80 px-4 py-1.5 text-sm font-medium text-muted-foreground shadow-[0_6px_20px_-12px_rgb(17_17_17/0.25)] backdrop-blur sm:text-[15px]"
+          >
+            <span className="live-dot" aria-hidden />
             Pièces perdues & retrouvées · Abidjan
-          </motion.p>
+          </p>
 
-          <RevealLines
-            delay={0.1}
-            className="display mx-auto mt-5 max-w-4xl text-[2.6rem] sm:text-6xl lg:text-[4.4rem]"
-            lines={["Retrouve ta pièce d'identité", "en toute sécurité"]}
-          />
+          <h1 data-hero="title" className="display mx-auto mt-6 max-w-4xl text-[2.6rem] sm:text-6xl lg:text-[4.4rem]">
+            <span className="block">Retrouve ta pièce d&apos;identité</span>
+            <span className="block text-highlight">en toute sécurité</span>
+          </h1>
 
           <SocialProof />
           <SearchCard />
-
-          <motion.div {...rise(0.55)} className="mt-7 flex flex-col items-center gap-5">
-            <p className="text-sm text-muted-foreground">
-              Tu as trouvé une pièce ?{" "}
-              <Link href="/declarer/trouve" className="font-semibold text-highlight underline-offset-4 hover:underline">
-                Déclare-la en une minute
-              </Link>
-              {" · "}
-              <Link href="/declarer/perdu" className="font-semibold text-foreground underline-offset-4 hover:underline">
-                Signale une perte
-              </Link>
-            </p>
-            <LiveTicker />
-          </motion.div>
+          <Promises />
         </div>
-      </section>
-    </PointerContext.Provider>
+      </div>
+
+      {/* Scène 3D : l'épingle Orea, chargée après le premier affichage. */}
+      <HeroStage />
+    </section>
   );
 }

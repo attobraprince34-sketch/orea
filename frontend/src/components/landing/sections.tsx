@@ -1,5 +1,20 @@
 "use client";
 
+/**
+ * Sections de la landing page. Ces composants ne contiennent que le contenu :
+ * les animations sont décrites par des attributs et orchestrées par
+ * `LandingMotion` (components/animation/landing-motion.tsx) :
+ *   data-reveal            apparition (fondu + montée) à l'entrée dans l'écran
+ *   data-reveal-group      groupe dont les [data-reveal-item] apparaissent en cascade
+ *   data-split="words"     titre révélé mot par mot
+ *   data-parallax="N"      déplacement de ±N px pendant la traversée de l'écran
+ *   data-scale-in          bloc qui grandit (90 % → 100 %) en entrant
+ *   data-pop-group         groupe dont les [data-pop-item] « éclosent » (contenu chargé après coup)
+ *   data-velocity-skew     s'incline selon la vitesse du scroll
+ *   data-marquee           bande qui défile, accélérée par la vitesse du scroll
+ *   data-pin-steps         section pinnée, étapes successives (voir HowItWorks)
+ */
+
 import { useQuery } from "@tanstack/react-query";
 import {
   BellRing,
@@ -10,30 +25,10 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-  useVelocity,
-} from "motion/react";
 import Link from "next/link";
-import { useRef } from "react";
 
 import { Mascot } from "@/components/brand/mascot";
-import {
-  AnimatedCounter,
-  Magnetic,
-  Parallax,
-  Reveal,
-  RevealWords,
-  ScaleOnScroll,
-  Tilt,
-  useReducedMotionSafe,
-  useSectionProgress,
-} from "@/components/common/motion";
+import { AnimatedCounter, Magnetic, Tilt } from "@/components/common/motion";
 import { DocCard, HoloCard } from "@/components/illustrations/id-cards";
 import { MatchIllustration, PickupIllustration, ShieldIllustration, SnapIllustration } from "@/components/illustrations/steps";
 import { RelayMap } from "@/components/map/relay-map";
@@ -59,19 +54,9 @@ function SectionTitle({
 }) {
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      <Reveal y={16}>
-        <p className="eyebrow">{eyebrow}</p>
-      </Reveal>
-      {typeof title === "string" ? (
-        <RevealWords as="h2" id={id} text={title} delay={0.1} className="display mt-4 text-4xl sm:text-5xl lg:text-6xl" />
-      ) : (
-        <h2 id={id} className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">{title}</h2>
-      )}
-      {intro && (
-        <Reveal delay={0.3} y={16}>
-          <p className="mt-5 text-lg text-muted-foreground">{intro}</p>
-        </Reveal>
-      )}
+      <p data-reveal className="eyebrow">{eyebrow}</p>
+      <h2 id={id} data-split="words" className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">{title}</h2>
+      {intro && <p data-reveal className="mt-5 text-lg text-muted-foreground">{intro}</p>}
     </div>
   );
 }
@@ -93,18 +78,19 @@ export function DocTypesMarquee() {
   return (
     <section aria-labelledby="accepted-title" className="relative overflow-hidden py-14 lg:py-20">
       <div className="mx-auto max-w-7xl px-5 text-center sm:px-8">
-        <p className="eyebrow">Pièces acceptées</p>
-        <h2 id="accepted-title" className="display mt-4 text-3xl sm:text-5xl">
+        <p data-reveal className="eyebrow">Pièces acceptées</p>
+        <h2 id="accepted-title" data-split="words" className="display mt-4 text-3xl sm:text-5xl">
           Toutes tes pièces d&apos;identité sont les bienvenues.
         </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+        <p data-reveal className="mx-auto mt-4 max-w-xl text-muted-foreground">
           Fais bouger une carte avec ta souris ou ton doigt. Ce sont des illustrations : aucune vraie pièce n&apos;est jamais affichée.
         </p>
       </div>
       <ul className="sr-only">
         {ACCEPTED.map((d) => <li key={d.label}>{d.label}</li>)}
       </ul>
-      <div className="relative mt-12 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
+      {/* L'enveloppe s'incline selon la vitesse du scroll ; la bande, elle, défile en CSS. */}
+      <div data-velocity-skew className="relative mt-12 [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
         <div className="flex w-max animate-marquee items-end gap-10 py-6 hover:[animation-play-state:paused] sm:gap-14" aria-hidden>
           {items.map(({ type, label }, index) => (
             <figure key={index} className={cn("flex shrink-0 flex-col items-center", index % 2 ? "rotate-[3deg]" : "-rotate-[3deg]")}>
@@ -144,42 +130,66 @@ const STEPS = [
   },
 ];
 
+/**
+ * Section pinnée (ordinateur) : l'écran reste en place pendant que les trois
+ * étapes se succèdent au fil du scroll. Sur mobile, ou avec « réduire les
+ * animations », les étapes s'affichent simplement les unes sous les autres,
+ * chacune avec son illustration.
+ */
 export function HowItWorks() {
-  const listRef = useRef<HTMLOListElement>(null);
-  const progress = useSectionProgress(listRef);
   return (
-    <section id="comment-ca-marche" aria-labelledby="how-title" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 lg:py-32">
-      <SectionTitle eyebrow="Comment ça marche" id="how-title" title="Trois étapes, zéro prise de tête." />
-      <ol ref={listRef} className="relative mt-16 grid gap-10 md:grid-cols-3 md:gap-6">
-        {/* Le trajet de la pièce se dessine au fil du défilement. */}
-        <svg aria-hidden viewBox="0 0 1000 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-[8%] top-[18%] hidden h-28 w-[84%] md:block">
-          <path d="M10 60 C 180 -10, 320 130, 500 60 S 820 -10, 990 60" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" className="text-foreground" />
-          <motion.path
-            d="M10 60 C 180 -10, 320 130, 500 60 S 820 -10, 990 60"
-            fill="none"
-            stroke="var(--color-highlight)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            style={{ pathLength: progress }}
-          />
-        </svg>
-        {STEPS.map(({ title, text, Illustration, shape }, index) => (
-          <Reveal key={title} delay={index * 0.1}>
-            <li className="group">
-              <Tilt className="mx-auto w-full" max={10}>
-                <div className={cn("relative grid aspect-[1.15] w-full place-items-center", shape)}>
-                  <Illustration className="w-[72%] text-[#111111] transition-transform duration-700 ease-out group-hover:scale-105" />
-                  <span className="absolute -top-3 -left-1 grid size-12 place-items-center rounded-full bg-ink font-heading text-lg font-bold text-ink-foreground [transform:translateZ(40px)]">
-                    {index + 1}
-                  </span>
-                </div>
-              </Tilt>
-              <h3 className="mt-7 text-2xl font-bold">{title}</h3>
-              <p className="mt-2 text-muted-foreground">{text}</p>
-            </li>
-          </Reveal>
-        ))}
-      </ol>
+    <section id="comment-ca-marche" aria-labelledby="how-title" data-pin-steps className="scroll-mt-24">
+      <div data-pin-inner className="mx-auto flex max-w-7xl items-center px-5 py-20 sm:px-8 lg:min-h-screen lg:py-16">
+        <div className="grid w-full items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+          <div>
+            <SectionTitle eyebrow="Comment ça marche" id="how-title" title="Trois étapes, zéro prise de tête." align="left" />
+            <div className="mt-10 flex gap-6">
+              {/* Rail de progression (ordinateur) */}
+              <div aria-hidden className="relative hidden w-1 shrink-0 rounded-full bg-muted lg:block">
+                <span data-step-progress className="absolute inset-0 origin-top scale-y-[0.333] rounded-full bg-highlight" />
+              </div>
+              <ol className="flex-1 space-y-10">
+                {STEPS.map(({ title, text, Illustration, shape }, index) => (
+                  <li key={title} data-step className="group">
+                    <div className="flex items-start gap-4">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink font-heading text-base font-bold text-ink-foreground">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <h3 className="text-2xl font-bold">{title}</h3>
+                        <p className="mt-2 max-w-md text-muted-foreground">{text}</p>
+                      </div>
+                    </div>
+                    {/* Illustration dans le flux : mobile et sans animation */}
+                    <div data-reveal className={cn("relative mt-6 grid aspect-[1.4] w-full max-w-md place-items-center lg:hidden", shape)}>
+                      <Illustration className="w-[60%] text-[#111111]" />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <p aria-hidden className="mt-10 hidden font-heading text-sm font-semibold tracking-widest text-muted-foreground lg:block">
+              <span data-step-counter className="text-foreground">01</span> / 03
+            </p>
+          </div>
+
+          {/* Scène (ordinateur) : les illustrations se relaient au fil du scroll. */}
+          <div aria-hidden className="relative hidden aspect-square w-full lg:block">
+            {STEPS.map(({ title, Illustration, shape }, index) => (
+              <div key={title} data-step-visual className="absolute inset-[6%]" style={{ zIndex: STEPS.length - index }}>
+                <Tilt className="size-full" max={8}>
+                  <div className={cn("relative grid size-full place-items-center", shape)}>
+                    <Illustration className="w-[64%] text-[#111111]" />
+                    <span className="absolute -top-3 -left-1 grid size-14 place-items-center rounded-full bg-ink font-heading text-xl font-bold text-ink-foreground [transform:translateZ(40px)]">
+                      {index + 1}
+                    </span>
+                  </div>
+                </Tilt>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -191,8 +201,8 @@ export function Journeys() {
   return (
     <section aria-labelledby="journeys-title" className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-32">
       <SectionTitle eyebrow="Deux parcours" id="journeys-title" title="Tu as perdu, ou tu as trouvé ?" />
-      <div className="mt-14 grid gap-4 lg:grid-cols-12">
-        <Reveal className="lg:col-span-7">
+      <div data-reveal-group className="mt-14 grid gap-4 lg:grid-cols-12">
+        <div data-reveal-item className="lg:col-span-7">
           <Tilt className="h-full" max={4} glare="rgba(23,105,224,0.18)">
           <article className="relative flex h-full min-h-[440px] flex-col overflow-hidden rounded-[2.25rem] bg-[#111111] p-8 text-white sm:p-11">
             <span className="w-fit rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-semibold">J&apos;ai perdu</span>
@@ -217,13 +227,15 @@ export function Journeys() {
               </Button>
             </Magnetic>
             <span className="absolute -right-16 -bottom-16 size-64 rounded-full bg-brand-700/60" aria-hidden />
-            <Mascot mood="search" className="absolute right-4 bottom-4 hidden h-36 sm:block" />
+            <div data-parallax="18" className="absolute right-4 bottom-4 hidden sm:block">
+              <Mascot mood="search" className="h-36" />
+            </div>
           </article>
           </Tilt>
-        </Reveal>
+        </div>
 
         <div className="grid gap-4 lg:col-span-5">
-          <Reveal delay={0.08}>
+          <div data-reveal-item>
             <Tilt className="h-full" max={5}>
             <article className="relative h-full overflow-hidden rounded-[2.25rem] bg-highlight p-8 text-white sm:p-10">
               <span className="w-fit rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold">J&apos;ai trouvé</span>
@@ -232,14 +244,14 @@ export function Journeys() {
                 <Link href="/declarer/trouve"><Camera /> Déclarer une pièce</Link>
               </Button>
               <span className="shape-quarter absolute -right-6 -bottom-6 size-32 bg-glow-300" aria-hidden />
-              <div aria-hidden className="absolute -right-8 -bottom-6 hidden h-32 rotate-[-14deg] sm:block">
-                <DocCard type="permis" className="h-full" />
+              <div aria-hidden data-parallax="14" className="absolute -right-8 -bottom-6 hidden h-32 sm:block">
+                <DocCard type="permis" className="h-full rotate-[-14deg]" />
               </div>
             </article>
             </Tilt>
-          </Reveal>
+          </div>
           <div className="grid grid-cols-2 gap-4">
-            <Reveal delay={0.12}>
+            <div data-reveal-item>
               <Link href="/recherche" className="surface surface-hover flex h-full flex-col justify-between p-6">
                 <Search className="size-7 text-primary" />
                 <span>
@@ -247,13 +259,13 @@ export function Journeys() {
                   <span className="text-sm text-muted-foreground">Initiales seulement</span>
                 </span>
               </Link>
-            </Reveal>
-            <Reveal delay={0.16}>
+            </div>
+            <div data-reveal-item>
               <div className="shape-leaf flex h-full flex-col justify-end bg-brand-200 p-6 text-[#111111]">
                 <p className="display text-5xl">0 F</p>
                 <p className="mt-1 font-semibold">100 % gratuit</p>
               </div>
-            </Reveal>
+            </div>
           </div>
         </div>
       </div>
@@ -264,33 +276,13 @@ export function Journeys() {
 /* ---------------------------------------------------------------------------
  * 4 bis. Bande de texte qui défile, accélérée par la vitesse du défilement
  * ------------------------------------------------------------------------- */
-const wrap = (min: number, max: number, v: number) => {
-  const range = max - min;
-  return ((((v - min) % range) + range) % range) + min;
-};
-
 const MARQUEE_WORDS = ["Trouvée", "Déposée", "Réclamée", "Rendue"];
 
 export function ScrollMarquee() {
-  const reduce = useReducedMotionSafe();
-  const baseX = useMotionValue(0);
-  const { scrollY } = useScroll();
-  const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
-  const boost = useTransform(velocity, [0, 1000], [0, 5], { clamp: false });
-  const direction = useRef(1);
-  const x = useTransform(baseX, (v) => `${wrap(-25, 0, v)}%`);
-
-  useAnimationFrame((_, delta) => {
-    if (reduce) return;
-    const b = boost.get();
-    if (b < 0) direction.current = -1;
-    else if (b > 0) direction.current = 1;
-    baseX.set(baseX.get() + direction.current * -2 * (delta / 1000) * (1 + Math.abs(b)));
-  });
-
   return (
     <div aria-hidden className="overflow-hidden py-10 lg:py-16">
-      <motion.div className="flex w-max whitespace-nowrap" style={{ x }}>
+      {/* Deux moitiés identiques : la bande boucle sans couture en défilant de -50 %. */}
+      <div data-marquee className="flex w-max whitespace-nowrap">
         {Array.from({ length: 4 }).map((_, copy) => (
           <span key={copy} className="flex items-center">
             {MARQUEE_WORDS.map((word, index) => (
@@ -308,7 +300,7 @@ export function ScrollMarquee() {
             ))}
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -326,19 +318,21 @@ const SECURITY = [
 export function Security() {
   return (
     <section id="securite" aria-labelledby="security-title" className="scroll-mt-24 px-3 sm:px-4">
-      <ScaleOnScroll className="mx-auto max-w-[1400px] overflow-hidden bg-brand-700 px-5 py-20 text-white sm:px-8 lg:py-28 dark:bg-brand-900">
+      <div data-scale-in className="mx-auto max-w-[1400px] overflow-hidden rounded-[2.5rem] bg-brand-700 px-5 py-20 text-white sm:px-8 lg:py-28 dark:bg-brand-900">
         <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[0.9fr_1.1fr]">
-          <Reveal>
-            <ShieldIllustration className="h-44 w-auto text-[#111111]" />
-            <p className="eyebrow mt-8 text-glow-300">Sécurité</p>
-            <h2 id="security-title" className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">Tes données restent à toi.</h2>
-            <p className="mt-5 max-w-md text-lg text-[#D6E6FD]">
+          <div>
+            <div data-parallax="24" className="w-fit">
+              <ShieldIllustration className="h-44 w-auto text-[#111111]" />
+            </div>
+            <p data-reveal className="eyebrow mt-8 text-glow-300">Sécurité</p>
+            <h2 id="security-title" data-split="words" className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">Tes données restent à toi.</h2>
+            <p data-reveal className="mt-5 max-w-md text-lg text-[#D6E6FD]">
               Une pièce d&apos;identité, c&apos;est sensible. Orea est pensé pour qu&apos;une fuite ne révèle rien d&apos;exploitable.
             </p>
-          </Reveal>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {SECURITY.map(({ icon: Icon, title, text }, index) => (
-              <Reveal key={title} delay={index * 0.07} className="h-full">
+          </div>
+          <div data-reveal-group className="grid gap-4 sm:grid-cols-2">
+            {SECURITY.map(({ icon: Icon, title, text }) => (
+              <div key={title} data-reveal-item className="h-full">
                 <Tilt className="h-full" max={7} glare="rgba(255,255,255,0.14)">
                 <article className="h-full rounded-[1.75rem] bg-white/[0.08] p-6 ring-1 ring-white/10 backdrop-blur transition-colors duration-300 hover:bg-white/[0.12]">
                   <span className="grid size-12 place-items-center rounded-full bg-white text-highlight">
@@ -348,11 +342,11 @@ export function Security() {
                   <p className="mt-1.5 text-[15px] text-[#D6E6FD]">{text}</p>
                 </article>
                 </Tilt>
-              </Reveal>
+              </div>
             ))}
           </div>
         </div>
-      </ScaleOnScroll>
+      </div>
     </section>
   );
 }
@@ -369,9 +363,9 @@ export function RelaySection() {
         title="Toujours un relais près de chez toi."
         intro="Six points relais dans les communes d'Abidjan. Touche une épingle pour voir l'adresse et les horaires."
       />
-      <Reveal className="mt-14">
+      <div data-reveal className="mt-14">
         <RelayMap />
-      </Reveal>
+      </div>
     </section>
   );
 }
@@ -397,17 +391,11 @@ export function Stats() {
   return (
     <section aria-labelledby="stats-title" className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-32">
       <SectionTitle eyebrow="En chiffres" id="stats-title" title="Chaque pièce rendue compte." />
-      <div className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div data-pop-group className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {isPending && Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="aspect-square rounded-[2rem]" />)}
         {isError && <p className="col-span-full text-center text-muted-foreground">Statistiques indisponibles pour le moment.</p>}
         {items.map((item, index) => (
-          <motion.div
-            key={item.label}
-            initial={{ opacity: 0, scale: 0.6, rotate: index % 2 ? 8 : -8 }}
-            whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ type: "spring", stiffness: 160, damping: 14, delay: index * 0.08 }}
-          >
+          <div key={item.label} data-pop-item data-parallax={index % 2 ? "-16" : "16"}>
             <Tilt max={12} glare="rgba(255,255,255,0.25)">
             <div className={cn("flex aspect-square flex-col items-center justify-center p-6 text-center", item.className)}>
               <p className="display text-5xl sm:text-6xl">
@@ -416,7 +404,7 @@ export function Stats() {
               <p className="mt-2 text-sm font-semibold opacity-80 sm:text-base">{item.label}</p>
             </div>
             </Tilt>
-          </motion.div>
+          </div>
         ))}
       </div>
     </section>
@@ -439,10 +427,10 @@ export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="mx-auto grid max-w-7xl scroll-mt-24 gap-12 px-5 pb-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:pb-32">
       <SectionTitle eyebrow="FAQ" id="faq-title" title="Tes questions, nos réponses." align="left" />
-      <Reveal>
+      <div data-reveal-group>
         <Accordion type="single" collapsible className="border-t">
           {FAQ.map(([question, answer], index) => (
-            <AccordionItem key={question} value={`q${index}`} className="border-b">
+            <AccordionItem key={question} value={`q${index}`} data-reveal-item className="border-b">
               <AccordionTrigger className="py-6 text-left font-heading text-lg font-semibold hover:no-underline">
                 {question}
               </AccordionTrigger>
@@ -450,7 +438,7 @@ export function Faq() {
             </AccordionItem>
           ))}
         </Accordion>
-      </Reveal>
+      </div>
     </section>
   );
 }
@@ -458,10 +446,10 @@ export function Faq() {
 export function FinalCta() {
   return (
     <section className="px-3 pb-6 sm:px-4">
-      <Reveal className="mx-auto max-w-[1400px]">
+      <div data-reveal className="mx-auto max-w-[1400px]">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-highlight px-6 py-16 text-white sm:px-12 lg:py-24">
           <div className="relative z-10 max-w-2xl">
-            <h2 className="display text-4xl sm:text-6xl">Une pièce perdue n&apos;est pas une pièce disparue.</h2>
+            <h2 data-split="words" className="display text-4xl sm:text-6xl">Une pièce perdue n&apos;est pas une pièce disparue.</h2>
             <p className="mt-5 max-w-lg text-lg text-white/85">
               Rejoins Orea en 30 secondes. Et si un jour tu trouves une pièce, tu sauras quoi faire.
             </p>
@@ -476,13 +464,13 @@ export function FinalCta() {
               </Button>
             </div>
           </div>
-          <span className="absolute -top-10 right-[22%] hidden size-24 rounded-full border-[3px] border-white/70 md:block" aria-hidden />
-          <span className="shape-leaf absolute -right-10 -bottom-10 hidden size-72 bg-glow-300 md:block" aria-hidden />
-          <Parallax offset={30} className="absolute right-6 bottom-6 hidden md:block lg:right-16">
+          <span data-parallax="40" className="absolute -top-10 right-[22%] hidden size-24 rounded-full border-[3px] border-white/70 md:block" aria-hidden />
+          <span data-parallax="-24" className="shape-leaf absolute -right-10 -bottom-10 hidden size-72 bg-glow-300 md:block" aria-hidden />
+          <div data-parallax="30" className="absolute right-6 bottom-6 hidden md:block lg:right-16">
             <Mascot mood="party" className="h-52" />
-          </Parallax>
+          </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

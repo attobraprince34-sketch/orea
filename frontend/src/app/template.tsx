@@ -1,23 +1,10 @@
-"use client";
-
-import { motion } from "motion/react";
-
-import { EASE_OUT } from "@/components/common/motion";
-
 /**
  * Remonté à chaque navigation (contrairement au layout) : chaque page entre
- * avec un léger fondu et un glissement vers le haut (sans flou animé :
- * il coûte cher à la carte graphique sur les petits ordinateurs).
+ * avec un léger fondu et un glissement vers le haut.
+ *
+ * Animation en CSS (classe `page-enter`) plutôt qu'en JavaScript : la page est
+ * lisible même sans JavaScript, et « réduire les animations » la désactive.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div
-      className="flex flex-1 flex-col"
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: EASE_OUT }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="page-enter flex flex-1 flex-col">{children}</div>;
 }

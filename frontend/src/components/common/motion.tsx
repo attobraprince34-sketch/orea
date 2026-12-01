@@ -1,12 +1,12 @@
 "use client";
 
 /**
- * Briques de motion design réutilisables (Motion + Lenis).
- * Toutes respectent « réduire les animations » : avec cette préférence,
- * le contenu s'affiche directement, sans mouvement.
+ * Micro-interactions réutilisables (Motion) : boutons magnétiques, cartes
+ * inclinables, compteurs. Les animations liées au scroll de la landing sont,
+ * elles, dans components/animation (GSAP + ScrollTrigger).
+ * Tout respecte « réduire les animations ».
  */
 
-import { ReactLenis } from "lenis/react";
 import {
   animate,
   motion,
@@ -14,10 +14,8 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
 } from "motion/react";
 import { useEffect, useRef, useSyncExternalStore, type PointerEvent, type ReactNode } from "react";
 
@@ -36,143 +34,6 @@ export function useReducedMotionSafe(): boolean {
   const reduce = useReducedMotion();
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   return hydrated && Boolean(reduce);
-}
-
-/* ---------------------------------------------------------------------------
- * Défilement fluide et progression
- * ------------------------------------------------------------------------- */
-
-/** Défilement doux et inertiel sur toute la page (désactivé si animations réduites). */
-export function SmoothScroll({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotionSafe();
-  if (reduce) return <>{children}</>;
-  return (
-    <ReactLenis root options={{ lerp: 0.1, wheelMultiplier: 1, anchors: { offset: -88 } }}>
-      {children}
-    </ReactLenis>
-  );
-}
-
-/** Fine barre de progression de lecture, en haut de l'écran. */
-export function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
-  return (
-    <motion.div
-      aria-hidden
-      className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-gradient-to-r from-brand-500 via-highlight to-glow-400"
-      style={{ scaleX }}
-    />
-  );
-}
-
-/* ---------------------------------------------------------------------------
- * Apparitions
- * ------------------------------------------------------------------------- */
-
-/** Apparition douce (fondu, bas → haut) quand l'élément entre à l'écran. */
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  y = 32,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  y?: number;
-}) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.9, delay, ease: EASE_OUT }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/**
- * Titre révélé ligne par ligne : chaque ligne glisse hors d'un masque.
- * `lines` accepte du texte ou des nœuds (surlignage, retours à la ligne…).
- */
-export function RevealLines({
-  lines,
-  className,
-  delay = 0,
-  as: Tag = "h1",
-  id,
-  onView = false,
-}: {
-  lines: ReactNode[];
-  className?: string;
-  delay?: number;
-  as?: "h1" | "h2" | "p";
-  id?: string;
-  /** true : se déclenche à l'entrée dans l'écran (sinon dès l'affichage). */
-  onView?: boolean;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const play = onView ? inView : true;
-  return (
-    <Tag ref={ref as never} id={id} className={className}>
-      {lines.map((line, index) => (
-        <span key={index} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-          <motion.span
-            className="block"
-            initial={{ y: "105%", rotate: 2 }}
-            animate={play ? { y: "0%", rotate: 0 } : undefined}
-            transition={{ duration: 1, delay: delay + index * 0.09, ease: EASE_OUT }}
-          >
-            {line}
-          </motion.span>
-        </span>
-      ))}
-    </Tag>
-  );
-}
-
-/** Texte révélé mot par mot, à l'entrée dans l'écran. Lu en entier par les lecteurs d'écran. */
-export function RevealWords({
-  text,
-  className,
-  delay = 0,
-  as: Tag = "h2",
-  id,
-}: {
-  text: string;
-  className?: string;
-  delay?: number;
-  as?: "h1" | "h2" | "h3" | "p";
-  id?: string;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const words = text.split(" ");
-  return (
-    <Tag ref={ref as never} id={id} className={className}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden>
-        {words.map((word, index) => (
-          <span key={index} className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-top">
-            <motion.span
-              className="inline-block"
-              initial={{ y: "110%", opacity: 0 }}
-              animate={inView ? { y: "0%", opacity: 1 } : undefined}
-              transition={{ duration: 0.8, delay: delay + index * 0.045, ease: EASE_OUT }}
-            >
-              {word}
-              {index < words.length - 1 && " "}
-            </motion.span>
-          </span>
-        ))}
-      </span>
-    </Tag>
-  );
 }
 
 /* ---------------------------------------------------------------------------
@@ -272,54 +133,6 @@ export function Tilt({
       </motion.div>
     </div>
   );
-}
-
-/* ---------------------------------------------------------------------------
- * Liés au défilement
- * ------------------------------------------------------------------------- */
-
-/** Déplace son contenu plus ou moins vite que la page (effet de profondeur). */
-export function Parallax({
-  children,
-  className,
-  offset = 80,
-}: {
-  children: ReactNode;
-  className?: string;
-  offset?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotionSafe();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [offset, -offset]);
-  return (
-    <motion.div ref={ref} className={className} style={{ y }}>
-      {children}
-    </motion.div>
-  );
-}
-
-/**
- * Section qui « s'ouvre » en entrant dans l'écran : elle grandit légèrement
- * et ses coins s'arrondissent moins, comme une carte qui se déplie.
- */
-export function ScaleOnScroll({ children, className }: { children: ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotionSafe();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
-  const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.9, 1]);
-  const radius = useTransform(scrollYProgress, [0, 1], reduce ? [40, 40] : [96, 40]);
-  return (
-    <motion.div ref={ref} className={className} style={{ scale, borderRadius: radius }}>
-      {children}
-    </motion.div>
-  );
-}
-
-/** Progression (0 → 1) du défilement à travers un élément, pour piloter un tracé. */
-export function useSectionProgress(ref: React.RefObject<HTMLElement | null>): MotionValue<number> {
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.6"] });
-  return useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
 }
 
 /* ---------------------------------------------------------------------------

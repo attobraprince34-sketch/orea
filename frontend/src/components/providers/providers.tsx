@@ -5,7 +5,7 @@ import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
-import { ScrollProgress, SmoothScroll } from "@/components/common/motion";
+import { ScrollProgress, SmoothScroll } from "@/components/animation/smooth-scroll";
 import { LiveAlert } from "@/components/live/live-alert";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import { Toaster } from "@/components/ui/sonner";

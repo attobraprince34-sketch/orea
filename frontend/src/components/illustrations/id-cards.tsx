@@ -11,9 +11,10 @@
  * holographique, comme une vraie carte qu'on fait bouger sous la lumière.
  */
 
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useId, type ReactNode } from "react";
 
+import { useReducedMotionSafe } from "@/components/common/motion";
 import { cn } from "@/lib/utils";
 import type { DocType } from "@/lib/types";
 
@@ -266,7 +267,7 @@ export function DocCard({ type, className }: { type: DocType; className?: string
  * glisse à sa surface. Sans effet si « réduire les animations » est activé.
  */
 export function HoloCard({ type, className, intensity = 14 }: { type: DocType; className?: string; intensity?: number }) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe(); // sans écart serveur / navigateur
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
   const rx = useSpring(useTransform(py, [0, 1], [intensity, -intensity]), { stiffness: 220, damping: 18 });

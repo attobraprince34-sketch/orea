@@ -11,10 +11,11 @@
  * empty (état vide), oops (erreur), party (correspondance, restitution).
  */
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 import { PIN_PATH } from "@/components/brand/logo";
+import { useReducedMotionSafe } from "@/components/common/motion";
 import { cn } from "@/lib/utils";
 
 export type MascotMood = "wave" | "search" | "scan" | "empty" | "oops" | "party";
@@ -41,7 +42,7 @@ const MOOD_LABEL: Record<MascotMood, string> = {
 };
 
 export function Mascot({ mood = "wave", className, followPointer = false, label }: MascotProps) {
-  const reduce = useReducedMotion();
+  const reduce = useReducedMotionSafe(); // sans écart serveur / navigateur
   const svgRef = useRef<SVGSVGElement>(null);
   const [look, setLook] = useState({ x: 0, y: 0 });
   const [blink, setBlink] = useState(false);

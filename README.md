@@ -240,13 +240,12 @@ Le déroulé complet de la démo de 3 minutes est dans [SCENARIO_DEMO.md](SCENAR
 - **« Pourquoi c'est ta pièce ? »** : une jauge de confiance animée et des raisons lisibles (prénoms inversés détectés, même date de naissance, même commune…). L'IA explique sa décision sans jamais révéler de donnée.
 - **Avis de recherche à partager sur WhatsApp** : Orea génère une affiche avec QR code (initiales seulement). Celui qui trouve la pièce scanne et la déclare en une minute.
 - **Centre de contrôle admin** : carte thermique d'Abidjan, flux d'activité en direct, jauge de réussite, entonnoir « signalée → restituée », alertes « À traiter », indicateurs avec mini-courbes, en clair comme en sombre.
-- **Fil « en direct » sur l'accueil** : les derniers événements réels, totalement anonymes.
 - **Application installable** (PWA) : icône Orea sur l'écran d'accueil du téléphone, avec raccourcis « J'ai trouvé » et « J'ai perdu ».
 
 **Expérience**
 - Mascotte **Ori**, dérivée de l'épingle du logo, avec six humeurs : accueil, recherche, lecture, vide, erreur, fête.
 - Confettis aux couleurs de la charte quand une correspondance est trouvée ou une pièce restituée.
-- Motion design fluide : défilement inertiel, titres révélés ligne par ligne, bulles d'icônes en parallaxe, cartes qui s'inclinent sous la souris, transitions entre les pages.
+- Motion design fluide (GSAP, ScrollTrigger, Lenis) : épingle Orea en 3D (Three.js) qui réagit au scroll et à la souris, section « Comment ça marche » pinnée au scroll, titres révélés mot par mot, parallaxe, bande de texte accélérée par la vitesse du scroll, curseur personnalisé. Tout se désactive avec « réduire les animations ».
 - Mode sombre complet, mise en page du téléphone à l'ordinateur, navigation au clavier, respect de « réduire les animations ».
 
 ---

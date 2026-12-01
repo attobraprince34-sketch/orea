@@ -21,6 +21,9 @@ const jost = Jost({
 });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", preload: false });
 
+const ANIMATION_GUARD =
+  "document.documentElement.classList.add('js');setTimeout(function(){var d=document.documentElement;if(!d.classList.contains('anim-ready'))d.classList.add('anim-failed')},6000)";
+
 export const metadata: Metadata = {
   title: {
     default: "Orea · Retrouve tes pièces perdues à Abidjan",
@@ -48,7 +51,19 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Prévient Next.js que le défilement doux est voulu (désactivé pendant les navigations).
       data-scroll-behavior="smooth"
       className={`${jost.variable} ${inter.variable} h-full antialiased`}>
+      <head>
+        {/* Avec JavaScript, le hero est masqué jusqu'à son animation d'entrée (pas de
+            « flash ») ; sans JavaScript, ou si les animations ne démarrent pas dans les
+            6 s, tout reste affiché normalement. */}
+        <script dangerouslySetInnerHTML={{ __html: ANIMATION_GUARD }} />
+      </head>
       <body className="flex min-h-full flex-col overflow-x-clip">
+        {/* Barre de progression de lecture, animée par ScrollProgress. */}
+        <div
+          id="scroll-progress"
+          aria-hidden
+          className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left scale-x-0 bg-gradient-to-r from-brand-500 via-highlight to-glow-400"
+        />
         <Providers>
           {/* L'en-tête lit l'URL courante : sur les routes dynamiques, il arrive en
               streaming ; un en-tête statique (logo) s'affiche en attendant. */}
